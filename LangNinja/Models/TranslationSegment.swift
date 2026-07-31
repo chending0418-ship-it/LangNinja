@@ -11,6 +11,7 @@ final class TranslationSegment {
     var translatedText: String
     var createdAt: Date
     var isDemoTranslation: Bool
+    var inputKindRawValue: String?
 
     init(
         id: UUID = UUID(),
@@ -20,7 +21,8 @@ final class TranslationSegment {
         sourceText: String,
         translatedText: String,
         createdAt: Date = .now,
-        isDemoTranslation: Bool
+        isDemoTranslation: Bool,
+        inputKind: TranslationInputKind = .text
     ) {
         self.id = id
         self.speakerRawValue = speaker.rawValue
@@ -30,10 +32,40 @@ final class TranslationSegment {
         self.translatedText = translatedText
         self.createdAt = createdAt
         self.isDemoTranslation = isDemoTranslation
+        self.inputKindRawValue = inputKind.rawValue
     }
 
     var speaker: TranslationSpeaker {
         TranslationSpeaker(rawValue: speakerRawValue) ?? .me
+    }
+
+    var inputKind: TranslationInputKind {
+        TranslationInputKind(rawValue: inputKindRawValue ?? "") ?? .text
+    }
+}
+
+enum TranslationInputKind: String, Sendable {
+    case text
+    case speech
+    case photo
+    case videoAudio
+
+    var displayName: String {
+        switch self {
+        case .text: "文字"
+        case .speech: "语音"
+        case .photo: "照片"
+        case .videoAudio: "视频音频"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .text: "keyboard"
+        case .speech: "waveform"
+        case .photo: "photo"
+        case .videoAudio: "video"
+        }
     }
 }
 

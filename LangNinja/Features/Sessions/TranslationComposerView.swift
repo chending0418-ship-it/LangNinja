@@ -1,5 +1,8 @@
+import AVFoundation
+import PhotosUI
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct TranslationComposerView: View {
     @Environment(\.modelContext) private var modelContext
@@ -14,6 +17,13 @@ struct TranslationComposerView: View {
     @State private var errorMessage: String?
     @State private var helperText: String?
     @State private var speechRecognizer = SpeechRecognitionService()
+    @State private var photoPickerItem: PhotosPickerItem?
+    @State private var preparedPhoto: PreparedPhoto?
+    @State private var isShowingPhotoOptions = false
+    @State private var isShowingPhotosPicker = false
+    @State private var isShowingCamera = false
+    @State private var isPreparingPhoto = false
+    @State private var offersSettingsShortcut = false
     @FocusState private var isTextFieldFocused: Bool
 
     private var sourceLanguage: AppLanguage {
@@ -25,7 +35,7 @@ struct TranslationComposerView: View {
     }
 
     private var isBusy: Bool {
-        isTranslating || speechRecognizer.isPreparing
+        isTranslating || speechRecognizer.isPreparing || isPreparingPhoto
     }
 
     private var canSendText: Bool {
@@ -60,9 +70,24 @@ struct TranslationComposerView: View {
                 .onSubmit {
                     guard canSendText else { return }
                     Task {
-                        await translateAndSave()
+                        await translateAndSave(inputKind: .text)
                     }
                 }
+
+                Button {
+                    isTextFieldFocused = false
+                    isShowingPhotoOptions = true
+                } label: {
+                    Image(systemName: "photo.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 44, height: 44)
+                        .background(Color.accentColor.opacity(0.12), in: .circle)
+                }
+                .buttonStyle(.plain)
+                .disabled(isBusy || speechRecognizer.isRecording)
+                .accessibilityLabel("照片文字输入")
+                .accessibilityHint("拍摄照片或从照片中选择图片进行文字识别")
 
                 Button {
                     Task {
@@ -101,7 +126,7 @@ struct TranslationComposerView: View {
 
                 Button {
                     Task {
-                        await translateAndSave()
+                        await translateAndSave(inputKind: .text)
                     }
                 } label: {
                     Group {
@@ -138,7 +163,7 @@ struct TranslationComposerView: View {
 
             if let statusMessage {
                 HStack(spacing: 6) {
-                    if speechRecognizer.isPreparing || isTranslating {
+                    if speechRecognizer.isPreparing || isTranslating || isPreparingPhoto {
                         ProgressView()
                             .controlSize(.small)
                     } else if speechRecognizer.isRecording {
@@ -162,6 +187,60 @@ struct TranslationComposerView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .background(.bar)
+        .confirmationDialog(
+            "照片文字输入",
+            isPresented: $isShowingPhotoOptions,
+            titleVisibility: .visible
+        ) {
+            Button("拍照") {
+                Task {
+                    await requestCameraAccessAndPresent()
+                }
+            }
+            Button("从照片中选择") {
+                isShowingPhotosPicker = true
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("照片将在设备端识别；确认后的文字才会发送给翻译服务。")
+        }
+        .photosPicker(
+            isPresented: $isShowingPhotosPicker,
+            selection: $photoPickerItem,
+            matching: .images,
+            preferredItemEncoding: .current
+        )
+        .onChange(of: photoPickerItem) {
+            guard let item = photoPickerItem else { return }
+            Task {
+                await loadPhotoSelection(item)
+            }
+        }
+        .fullScreenCover(isPresented: $isShowingCamera) {
+            SystemCameraPicker { imageData in
+                isShowingCamera = false
+                Task {
+                    await preparePhoto(imageData)
+                }
+            } onCancel: {
+                isShowingCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .sheet(item: $preparedPhoto) { photo in
+            PhotoTranslationReviewView(
+                photo: photo,
+                sourceLanguage: sourceLanguage,
+                targetLanguage: targetLanguage,
+                contextualStrings: session.domainTerminology,
+                recognitionService: services.imageTextRecognitionService
+            ) { text in
+                try await performTranslation(
+                    sourceText: text,
+                    inputKind: .photo
+                )
+            }
+        }
         .onChange(of: speaker) {
             sourceText = ""
             helperText = nil
@@ -188,8 +267,18 @@ struct TranslationComposerView: View {
                 set: { if !$0 { errorMessage = nil } }
             )
         ) {
+            if offersSettingsShortcut {
+                Button("打开设置") {
+                    guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else {
+                        return
+                    }
+                    UIApplication.shared.open(settingsURL)
+                    errorMessage = nil
+                }
+            }
             Button("好", role: .cancel) {
                 errorMessage = nil
+                offersSettingsShortcut = false
             }
         } message: {
             Text(errorMessage ?? "未知错误")
@@ -199,6 +288,9 @@ struct TranslationComposerView: View {
     private var statusMessage: String? {
         if isTranslating {
             return "正在翻译为\(targetLanguage.name)…"
+        }
+        if isPreparingPhoto {
+            return "正在载入并优化照片…"
         }
         if speechRecognizer.isPreparing || speechRecognizer.isRecording {
             return speechRecognizer.statusText
@@ -218,7 +310,7 @@ struct TranslationComposerView: View {
                 helperText = speechRecognizer.statusText
                 return
             }
-            await translateAndSave()
+            await translateAndSave(inputKind: .speech)
         } else {
             sourceText = ""
             await speechRecognizer.start(
@@ -229,7 +321,7 @@ struct TranslationComposerView: View {
         }
     }
 
-    private func translateAndSave() async {
+    private func translateAndSave(inputKind: TranslationInputKind) async {
         let trimmedText = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedText.isEmpty, !isTranslating else { return }
 
@@ -237,6 +329,25 @@ struct TranslationComposerView: View {
         isTranslating = true
         helperText = nil
         defer { isTranslating = false }
+
+        do {
+            try await performTranslation(
+                sourceText: trimmedText,
+                inputKind: inputKind
+            )
+            sourceText = ""
+        } catch {
+            errorTitle = "翻译失败"
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func performTranslation(
+        sourceText: String,
+        inputKind: TranslationInputKind
+    ) async throws {
+        let trimmedText = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return }
 
         let recentContext = session.segments
             .sorted(using: KeyPathComparator(\.createdAt))
@@ -256,25 +367,98 @@ struct TranslationComposerView: View {
             sessionTitleLanguage: session.myLanguage
         )
 
+        let response = try await services.translationService.translate(request)
+        let segment = TranslationSegment(
+            speaker: speaker,
+            sourceLanguageCode: sourceLanguage.code,
+            targetLanguageCode: targetLanguage.code,
+            sourceText: trimmedText,
+            translatedText: response.translatedText,
+            isDemoTranslation: response.isDemo,
+            inputKind: inputKind
+        )
+        modelContext.insert(segment)
+        session.segments.append(segment)
+        session.applyAutomaticTitle(response.suggestedSessionTitle)
+        session.updatedAt = .now
+        try modelContext.save()
+    }
+
+    private func loadPhotoSelection(_ item: PhotosPickerItem) async {
+        isTextFieldFocused = false
+        helperText = nil
+        offersSettingsShortcut = false
+
         do {
-            let response = try await services.translationService.translate(request)
-            let segment = TranslationSegment(
-                speaker: speaker,
-                sourceLanguageCode: sourceLanguage.code,
-                targetLanguageCode: targetLanguage.code,
-                sourceText: trimmedText,
-                translatedText: response.translatedText,
-                isDemoTranslation: response.isDemo
-            )
-            modelContext.insert(segment)
-            session.segments.append(segment)
-            session.applyAutomaticTitle(response.suggestedSessionTitle)
-            session.updatedAt = .now
-            try modelContext.save()
-            sourceText = ""
+            guard let imageData = try await item.loadTransferable(type: Data.self) else {
+                throw PhotoInputError.cannotLoadSelection
+            }
+            try Task.checkCancellation()
+            await preparePhoto(imageData)
+        } catch is CancellationError {
+            return
         } catch {
-            errorTitle = "翻译失败"
+            errorTitle = "无法载入照片"
             errorMessage = error.localizedDescription
         }
+
+        photoPickerItem = nil
+    }
+
+    private func preparePhoto(_ imageData: Data) async {
+        isPreparingPhoto = true
+        helperText = nil
+        offersSettingsShortcut = false
+        defer { isPreparingPhoto = false }
+
+        do {
+            let photo = try await Task.detached(priority: .userInitiated) {
+                try PhotoMediaPreparer.prepare(imageData: imageData)
+            }.value
+            try Task.checkCancellation()
+            preparedPhoto = photo
+        } catch is CancellationError {
+            return
+        } catch {
+            errorTitle = "照片处理失败"
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func requestCameraAccessAndPresent() async {
+        isTextFieldFocused = false
+        helperText = nil
+        offersSettingsShortcut = false
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            presentCameraIfAvailable()
+        case .notDetermined:
+            let granted = await AVCaptureDevice.requestAccess(for: .video)
+            if granted {
+                presentCameraIfAvailable()
+            } else {
+                showCameraPermissionError()
+            }
+        case .denied, .restricted:
+            showCameraPermissionError()
+        @unknown default:
+            showCameraPermissionError()
+        }
+    }
+
+    private func presentCameraIfAvailable() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            errorTitle = "相机不可用"
+            errorMessage = PhotoInputError.cameraUnavailable.localizedDescription
+            return
+        }
+        isShowingCamera = true
+    }
+
+    private func showCameraPermissionError() {
+        errorTitle = "无法使用相机"
+        errorMessage = PhotoInputError.cameraPermissionDenied.localizedDescription
+        offersSettingsShortcut = true
     }
 }

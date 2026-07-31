@@ -28,7 +28,21 @@
 		A10000000000000000000014 /* Services/SpeechRecognitionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* Services/SpeechRecognitionService.swift */; };
 		A10000000000000000000015 /* Services/TranslationServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* Services/TranslationServiceFactory.swift */; };
 		A10000000000000000000016 /* Services/ProxyTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* Services/ProxyTranslationService.swift */; };
+		A10000000000000000000017 /* Services/ImageTextRecognitionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* Services/ImageTextRecognitionService.swift */; };
+		A10000000000000000000018 /* Features/Sessions/PhotoTranslationReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* Features/Sessions/PhotoTranslationReviewView.swift */; };
+		A10000000000000000000019 /* Features/Sessions/SystemCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */; };
+		A10000000000000000000020 /* PhotoTranslationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* PhotoTranslationTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A90000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A50000000000000000000001;
+			remoteInfo = LangNinja;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* App/LangNinjaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/LangNinjaApp.swift; sourceTree = "<group>"; };
@@ -54,10 +68,22 @@
 		A20000000000000000000015 /* Services/TranslationServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TranslationServiceFactory.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* Services/ProxyTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ProxyTranslationService.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* Config/Build.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Build.xcconfig; sourceTree = "<group>"; };
+		A20000000000000000000018 /* Services/ImageTextRecognitionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ImageTextRecognitionService.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* Features/Sessions/PhotoTranslationReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/PhotoTranslationReviewView.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SystemCameraPicker.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* PhotoTranslationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTranslationTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* LangNinjaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LangNinjaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A30000000000000000000005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -71,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				A40000000000000000000002 /* LangNinja */,
+				A40000000000000000000004 /* LangNinjaTests */,
 				A40000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,6 +127,9 @@
 				A20000000000000000000015 /* Services/TranslationServiceFactory.swift */,
 				A20000000000000000000016 /* Services/ProxyTranslationService.swift */,
 				A20000000000000000000017 /* Config/Build.xcconfig */,
+				A20000000000000000000018 /* Services/ImageTextRecognitionService.swift */,
+				A20000000000000000000019 /* Features/Sessions/PhotoTranslationReviewView.swift */,
+				A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */,
 			);
 			path = LangNinja;
 			sourceTree = "<group>";
@@ -108,8 +138,17 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000013 /* LangNinja.app */,
+				A2000000000000000000001C /* LangNinjaTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* LangNinjaTests */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000001B /* PhotoTranslationTests.swift */,
+			);
+			path = LangNinjaTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -134,6 +173,25 @@
 			productReference = A20000000000000000000013 /* LangNinja.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A50000000000000000000002 /* LangNinjaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A60000000000000000000003 /* Build configuration list for PBXNativeTarget "LangNinjaTests" */;
+			buildPhases = (
+				A30000000000000000000004 /* Sources */,
+				A30000000000000000000005 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A90000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = LangNinjaTests;
+			packageProductDependencies = (
+			);
+			productName = LangNinjaTests;
+			productReference = A2000000000000000000001C /* LangNinjaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -146,6 +204,10 @@
 				TargetAttributes = {
 					A50000000000000000000001 = {
 						CreatedOnToolsVersion = 26.1.1;
+					};
+					A50000000000000000000002 = {
+						CreatedOnToolsVersion = 26.1.1;
+						TestTargetID = A50000000000000000000001;
 					};
 				};
 			};
@@ -165,6 +227,7 @@
 			projectRoot = "";
 			targets = (
 				A50000000000000000000001 /* LangNinja */,
+				A50000000000000000000002 /* LangNinjaTests */,
 			);
 		};
 /* End PBXProject section */
@@ -182,6 +245,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A30000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000020 /* PhotoTranslationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A30000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -205,6 +276,9 @@
 				A10000000000000000000014 /* Services/SpeechRecognitionService.swift in Sources */,
 				A10000000000000000000015 /* Services/TranslationServiceFactory.swift in Sources */,
 				A10000000000000000000016 /* Services/ProxyTranslationService.swift in Sources */,
+				A10000000000000000000017 /* Services/ImageTextRecognitionService.swift in Sources */,
+				A10000000000000000000018 /* Features/Sessions/PhotoTranslationReviewView.swift in Sources */,
+				A10000000000000000000019 /* Features/Sessions/SystemCameraPicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,6 +300,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LangNinja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音并生成翻译。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片并在设备端识别后翻译。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音转换为待翻译文字。";
 				INFOPLIST_KEY_TranslationProxyURL = "$(TRANSLATION_PROXY_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -238,7 +313,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.9.0;
+				MARKETING_VERSION = 0.10.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinja;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -267,6 +342,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = LangNinja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音并生成翻译。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片并在设备端识别后翻译。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音转换为待翻译文字。";
 				INFOPLIST_KEY_TranslationProxyURL = "$(TRANSLATION_PROXY_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -279,7 +355,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.9.0;
+				MARKETING_VERSION = 0.10.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinja;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -404,6 +480,46 @@
 			};
 			name = Release;
 		};
+		A80000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JUTVG7XR9H;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinjaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LangNinja.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LangNinja";
+			};
+			name = Debug;
+		};
+		A80000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JUTVG7XR9H;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinjaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LangNinja.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LangNinja";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -425,7 +541,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A60000000000000000000003 /* Build configuration list for PBXNativeTarget "LangNinjaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000005 /* Debug */,
+				A80000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin PBXTargetDependency section */
+		A90000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000000000000000000001 /* LangNinja */;
+			targetProxy = A90000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 	};
 	rootObject = A70000000000000000000001 /* Project object */;
 }

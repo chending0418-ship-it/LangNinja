@@ -21,9 +21,9 @@ struct SessionDetailView: View {
 
                     if orderedSegments.isEmpty {
                         ContentUnavailableView {
-                            Label("准备开始翻译", systemImage: "waveform")
+                            Label("准备开始翻译", systemImage: "character.viewfinder")
                         } description: {
-                            Text("在下方输入文字，或点击麦克风直接说话。")
+                            Text("在下方输入文字、点击麦克风说话，或通过照片识别文字。")
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 48)
@@ -175,6 +175,15 @@ private struct SegmentView: View {
                         Text("演示")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.orange)
+                    }
+
+                    if segment.inputKind != .text {
+                        Label(
+                            segment.inputKind.displayName,
+                            systemImage: segment.inputKind.systemImage
+                        )
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tint)
                     }
                 }
                 .font(.caption)

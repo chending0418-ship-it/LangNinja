@@ -94,6 +94,12 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - `0.9.0 (1)` 已完成 Archive、上传 App Store Connect 和开发者真机自测，当前等待
   TestFlight 外部测试审核；审核通过后将邀请朋友参与测试。
 
+照片与视频功能在独立的 `dev0.1.1_pic&video` 分支开发，当前工程版本为
+`0.10.0 (1)`，不会合并到 `main`，也不会影响正在审核的 `0.9.0 (1)`。其中照片文字
+翻译 4A 已完成代码实现和自动化验证：统一输入器支持系统相机与 `PhotosPicker`，使用
+Vision 在设备端识别当前会话语言，允许选择、编辑文字后复用领域翻译链路；原始图片
+不会保存到会话或发送到 v-pai。
+
 LangNinja 当前使用自己的独立开发 Key，与 Jingsen LearningCenter 无关。Key
 位于被忽略且权限受限的 `LangNinja/Config/Secrets.xcconfig`；归档 TestFlight
 时会进入 App 构建产物。HTTPS 可以防止网络抓包看到明文，但客户端内置 Key
@@ -232,13 +238,13 @@ npm test
 ## 下一步
 
 1. 等待 TestFlight 外部测试审核，通过后邀请朋友并收集首轮反馈。
-2. 开始照片文字翻译：支持相机拍摄和系统照片选择器。
-3. 使用 Apple Vision 在设备端识别文字，允许选择、编辑后再按当前会话语言和领域翻译。
-4. 照片翻译稳定后，验证从视频读取音轨并使用端侧语音模型分段转写的方案。
+2. 在真实 iPhone/iPad 验收相机权限、实拍照片和相册照片翻译。
+3. 使用中文、日语、英语和韩语样本核对 OCR、文字选择编辑与领域翻译。
+4. 真机验收完成后，验证从视频读取音轨并使用端侧语音模型分段转写的方案。
 5. 视频首版只输出带时间戳的原文与译文，不处理画面文字、配音或字幕烧录。
 
-里程碑 4 优先使用 Apple 原生技术栈：SwiftUI、PhotosPicker、AVFoundation、Vision、
-SpeechAnalyzer 与 SwiftData；原生能力能够满足时不引入第三方 SDK。
+里程碑 4 优先使用 Apple 原生技术栈：SwiftUI/UIKit、PhotosPicker、AVFoundation、
+Vision、SpeechAnalyzer 与 SwiftData；原生能力能够满足时不引入第三方 SDK。
 
 详细进度见 [TODO.md](TODO.md)。
 

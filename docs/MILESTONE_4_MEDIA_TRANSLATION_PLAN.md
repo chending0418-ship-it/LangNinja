@@ -2,6 +2,10 @@
 
 更新日期：2026-07-31
 
+当前状态：4A 照片文字翻译已在 `dev0.1.1_pic&video` 完成代码实现与自动化测试，开发
+版本为 `0.10.0 (1)`；等待真实 iPhone/iPad 实拍和相册照片验收。该分支不合并到
+`main`，与正在 TestFlight 审核的 `0.9.0 (1)` 相互独立。
+
 ## 目标
 
 在现有文字与语音输入之外增加媒体输入，同时保持 LangNinja“轻量、领域化、只翻译”
@@ -15,8 +19,9 @@
 
 ## 产品原则
 
-- Apple 原生能力优先：界面使用 SwiftUI，媒体选择使用 PhotosPicker，拍照和音轨读取使用
-  AVFoundation，OCR 使用 Vision，转写使用 SpeechAnalyzer，本地数据使用 SwiftData。
+- Apple 原生能力优先：界面使用 SwiftUI，媒体选择使用 PhotosPicker，拍照使用系统相机
+  界面，音轨读取使用 AVFoundation，OCR 使用 Vision，转写使用 SpeechAnalyzer，本地
+  数据使用 SwiftData。
 - 原生框架能够满足需求时不引入第三方 SDK；若出现明确能力缺口，必须先记录缺口、安装
   体积、隐私影响、许可证和长期维护成本，再决定是否引入。
 - 会话仍明确设置双方语言，不因为加入 OCR 而恢复自动语种识别。
@@ -42,7 +47,7 @@
 | 能力 | Apple 原生方案 |
 | --- | --- |
 | iPhone/iPad 界面 | SwiftUI |
-| 拍摄照片 | AVFoundation `AVCapturePhotoOutput` |
+| 拍摄照片 | UIKit `UIImagePickerController` 系统相机 |
 | 选择照片或视频 | SwiftUI `PhotosPicker` / PhotosUI |
 | 图片文字识别 | Vision `RecognizeTextRequest` |
 | 视频音轨读取 | AVFoundation `AVAssetReader` |
@@ -64,7 +69,8 @@
 
 ### A2. 原生技术方案
 
-- 拍照使用 AVFoundation 的 `AVCapturePhotoOutput`，只实现翻译所需的单张照片能力。
+- 拍照使用 UIKit `UIImagePickerController` 提供的系统相机界面，只获取用户确认拍摄的
+  单张照片；权限状态仍通过 AVFoundation 检查和请求。
 - 相册使用 SwiftUI `PhotosPicker`；它只向 App 提供用户明确选择的媒体，不申请完整照片库
   访问权限。
 - OCR 使用 Vision 的 Swift `RecognizeTextRequest`，优先 `.accurate` 并启用语言校正。
@@ -77,7 +83,7 @@ Apple 参考：
 
 - [Vision RecognizeTextRequest](https://developer.apple.com/documentation/vision/recognizetextrequest)
 - [PhotosPicker](https://developer.apple.com/documentation/photosui/photospicker)
-- [AVCapturePhotoOutput](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput)
+- [UIImagePickerController](https://developer.apple.com/documentation/uikit/uiimagepickercontroller)
 
 ### A3. 会话与数据
 
@@ -154,9 +160,9 @@ Apple 参考：
 
 ## 实施顺序
 
-1. 完成照片入口和 OCR 确认页原型。
-2. 建立 OCR 服务并接通相机、`PhotosPicker` 与 Vision。
-3. 复用翻译服务和本地会话，完成照片翻译真机验收。
+1. 已完成照片入口和 OCR 确认页。
+2. 已建立 OCR 服务并接通系统相机、`PhotosPicker` 与 Vision。
+3. 已复用翻译服务和本地会话；下一步完成照片翻译真机验收。
 4. 单独完成视频预录音频识别技术验证。
 5. 根据验证结果确定视频限制和时间轴数据模型。
 6. 实现视频进度、转写、分段翻译与错误恢复。
