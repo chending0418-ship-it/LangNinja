@@ -5,6 +5,7 @@ import Observation
 final class AppServices {
     let translationService: any TranslationService
     let translationMode: TranslationServiceMode
+    let speechModelManager = SpeechModelManager()
 
     init(
         translationService: any TranslationService,

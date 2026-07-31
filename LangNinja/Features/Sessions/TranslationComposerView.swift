@@ -171,7 +171,7 @@ struct TranslationComposerView: View {
         }
         .onChange(of: speechRecognizer.errorMessage) {
             guard let speechError = speechRecognizer.errorMessage else { return }
-            errorTitle = "语音输入不可用"
+            errorTitle = "语音输入暂时不可用"
             errorMessage = speechError
             speechRecognizer.clearError()
         }
@@ -223,7 +223,8 @@ struct TranslationComposerView: View {
             sourceText = ""
             await speechRecognizer.start(
                 language: sourceLanguage,
-                contextualStrings: session.domainTerminology
+                contextualStrings: session.domainTerminology,
+                modelManager: services.speechModelManager
             )
         }
     }

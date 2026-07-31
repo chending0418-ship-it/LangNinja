@@ -4,6 +4,126 @@ import Observation
 import OSLog
 import Speech
 
+enum SpeechModelState: Equatable {
+    case unknown
+    case checking
+    case notDownloaded
+    case downloading
+    case ready
+    case unavailable(String)
+    case failed(String)
+}
+
+@MainActor
+@Observable
+final class SpeechModelManager {
+    private(set) var states: [String: SpeechModelState] = [:]
+
+    func state(for language: AppLanguage) -> SpeechModelState {
+        states[language.code] ?? .unknown
+    }
+
+    func refreshAll() async {
+        for language in AppLanguage.supported {
+            _ = await refresh(language)
+        }
+    }
+
+    @discardableResult
+    func refresh(_ language: AppLanguage) async -> SpeechModelState {
+        guard state(for: language) != .downloading else {
+            return .downloading
+        }
+
+        states[language.code] = .checking
+
+        do {
+            let preparation = try await Self.makePreparation(for: language)
+            try await Self.ensureAssetReservation(for: preparation.locale)
+            let request = try await AssetInventory.assetInstallationRequest(
+                supporting: [preparation.transcriber]
+            )
+            let state: SpeechModelState = request == nil ? .ready : .notDownloaded
+            states[language.code] = state
+            return state
+        } catch {
+            let state = Self.state(for: error)
+            states[language.code] = state
+            return state
+        }
+    }
+
+    func download(_ language: AppLanguage) async {
+        guard state(for: language) != .downloading else { return }
+        states[language.code] = .downloading
+
+        do {
+            let preparation = try await Self.makePreparation(for: language)
+            try await Self.ensureAssetReservation(for: preparation.locale)
+            if let request = try await AssetInventory.assetInstallationRequest(
+                supporting: [preparation.transcriber]
+            ) {
+                try await request.downloadAndInstall()
+            }
+            states[language.code] = .ready
+        } catch {
+            states[language.code] = Self.state(for: error)
+        }
+    }
+
+    private nonisolated static func makePreparation(
+        for language: AppLanguage
+    ) async throws -> (locale: Locale, transcriber: SpeechTranscriber) {
+        guard SpeechTranscriber.isAvailable else {
+            throw SpeechModelPreparationError.deviceUnavailable
+        }
+
+        let requestedLocale = Locale(identifier: language.localeIdentifier)
+        guard let locale = await SpeechTranscriber.supportedLocale(
+            equivalentTo: requestedLocale
+        ) else {
+            throw SpeechModelPreparationError.unsupportedLanguage(language.name)
+        }
+
+        return (
+            locale,
+            SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
+        )
+    }
+
+    private nonisolated static func ensureAssetReservation(
+        for locale: Locale
+    ) async throws {
+        do {
+            try await AssetInventory.reserve(locale: locale)
+        } catch {
+            let reservedLocales = await AssetInventory.reservedLocales
+            guard reservedLocales.count >= AssetInventory.maximumReservedLocales,
+                  let localeToRelease = reservedLocales.first
+            else {
+                throw error
+            }
+
+            guard await AssetInventory.release(reservedLocale: localeToRelease) else {
+                throw error
+            }
+            try await AssetInventory.reserve(locale: locale)
+        }
+    }
+
+    private nonisolated static func state(for error: Error) -> SpeechModelState {
+        if let preparationError = error as? SpeechModelPreparationError {
+            switch preparationError {
+            case .deviceUnavailable:
+                return .unavailable("当前设备不支持端侧语音识别")
+            case let .unsupportedLanguage(language):
+                return .unavailable("当前设备不支持\(language)")
+            }
+        }
+        return .failed(error.localizedDescription)
+    }
+}
+
 @MainActor
 @Observable
 final class SpeechRecognitionService {
@@ -34,7 +154,11 @@ final class SpeechRecognitionService {
     private var finalizedTranscript = ""
     private var volatileTranscript = ""
 
-    func start(language: AppLanguage, contextualStrings: [String]) async {
+    func start(
+        language: AppLanguage,
+        contextualStrings: [String],
+        modelManager: SpeechModelManager
+    ) async {
         guard !isPreparing, !isRecording else { return }
 
         isPreparing = true
@@ -42,17 +166,31 @@ final class SpeechRecognitionService {
         transcript = ""
         finalizedTranscript = ""
         volatileTranscript = ""
-        statusText = "正在请求麦克风权限…"
+        statusText = "正在检查\(language.name)语音模型…"
 
         do {
-            guard await Self.requestMicrophonePermission() else {
-                throw SpeechRecognitionError.microphonePermissionDenied
+            let modelState = await modelManager.refresh(language)
+            switch modelState {
+            case .ready:
+                break
+            case .unavailable:
+                throw SpeechRecognitionError.speechRecognitionUnavailable
+            case .notDownloaded:
+                Task {
+                    await modelManager.download(language)
+                }
+                throw SpeechRecognitionError.modelDownloading(language.name)
+            case .downloading:
+                throw SpeechRecognitionError.modelDownloading(language.name)
+            case .failed:
+                throw SpeechRecognitionError.assetPreparationFailed(language.name)
+            default:
+                throw SpeechRecognitionError.modelNotPrepared(language.name)
             }
 
-            statusText = "正在准备\(language.name)语音模型…"
-
-            guard SpeechTranscriber.isAvailable else {
-                throw SpeechRecognitionError.speechRecognitionUnavailable
+            statusText = "正在请求麦克风权限…"
+            guard await Self.requestMicrophonePermission() else {
+                throw SpeechRecognitionError.microphonePermissionDenied
             }
 
             let requestedLocale = Locale(identifier: language.localeIdentifier)
@@ -66,21 +204,6 @@ final class SpeechRecognitionService {
                 locale: supportedLocale,
                 preset: .progressiveTranscription
             )
-
-            do {
-                try await Self.prepareAssets(
-                    for: supportedLocale,
-                    transcriber: transcriber,
-                    languageName: language.name
-                ) { [weak self] status in
-                    self?.statusText = status
-                }
-            } catch {
-                Self.logger.error(
-                    "Unable to prepare \(language.code, privacy: .public) speech assets: \(error.localizedDescription, privacy: .public)"
-                )
-                throw SpeechRecognitionError.assetPreparationFailed(language.name)
-            }
 
             let analyzer = SpeechAnalyzer(modules: [transcriber])
             let context = AnalysisContext()
@@ -250,42 +373,6 @@ final class SpeechRecognitionService {
         await AVAudioApplication.requestRecordPermission()
     }
 
-    private nonisolated static func prepareAssets(
-        for locale: Locale,
-        transcriber: SpeechTranscriber,
-        languageName: String,
-        statusUpdate: @MainActor @escaping (String) -> Void
-    ) async throws {
-        await statusUpdate("正在检查\(languageName)离线语音模型…")
-        try await ensureAssetReservation(for: locale)
-
-        if let installationRequest = try await AssetInventory.assetInstallationRequest(
-            supporting: [transcriber]
-        ) {
-            await statusUpdate("首次使用，正在下载\(languageName)离线语音模型…")
-            try await installationRequest.downloadAndInstall()
-        }
-    }
-
-    private nonisolated static func ensureAssetReservation(
-        for locale: Locale
-    ) async throws {
-        do {
-            try await AssetInventory.reserve(locale: locale)
-        } catch {
-            let reservedLocales = await AssetInventory.reservedLocales
-            guard reservedLocales.count >= AssetInventory.maximumReservedLocales,
-                  let localeToRelease = reservedLocales.first
-            else {
-                throw error
-            }
-
-            guard await AssetInventory.release(reservedLocale: localeToRelease) else {
-                throw error
-            }
-            try await AssetInventory.reserve(locale: locale)
-        }
-    }
 }
 
 private final class SpeechAudioBufferConverter: @unchecked Sendable {
@@ -360,6 +447,8 @@ private final class SpeechAudioConverterInput: @unchecked Sendable {
 private enum SpeechRecognitionError: LocalizedError {
     case microphonePermissionDenied
     case speechRecognitionUnavailable
+    case modelDownloading(String)
+    case modelNotPrepared(String)
     case unsupportedLanguage(String)
     case assetPreparationFailed(String)
     case audioFormatUnavailable
@@ -371,6 +460,10 @@ private enum SpeechRecognitionError: LocalizedError {
             "没有麦克风权限。请在系统设置中允许 LangNinja 使用麦克风。"
         case .speechRecognitionUnavailable:
             "当前设备暂时无法使用端侧语音识别，请使用文字输入或稍后重试。"
+        case let .modelDownloading(language):
+            "语音输入暂时不可用，正在下载\(language)模型。下载完成后请再试。"
+        case let .modelNotPrepared(language):
+            "请先前往“设置 → 语音模型”下载\(language)模型。"
         case let .unsupportedLanguage(language):
             "这台设备暂不支持\(language)语音识别。"
         case let .assetPreparationFailed(language):
@@ -381,4 +474,9 @@ private enum SpeechRecognitionError: LocalizedError {
             "麦克风音频无法转换为语音识别格式。"
         }
     }
+}
+
+private enum SpeechModelPreparationError: Error {
+    case deviceUnavailable
+    case unsupportedLanguage(String)
 }
