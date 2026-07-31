@@ -54,6 +54,7 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 - iOS Simulator Debug、Release 构建已经通过，iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
 - 已生成并接入深蓝忍者与青绿色翻译气泡组成的正式 App 图标。
 - 项目目录、Xcode 工程、Target、Scheme、App 显示名称和 Bundle ID 均已统一为 `LangNinja`。
+- 代码已发布到 GitHub；`main` 保存当前稳定基线，日常开发在 `dev0.0.1` 分支继续。
 - 工程已经收口为 iOS/iPadOS，避免误选纯 Mac 目标导致 `No such module 'UIKit'`。
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
 - 离线语音模型会先显式预留 locale，修复未订阅 transcription 资源的错误。
