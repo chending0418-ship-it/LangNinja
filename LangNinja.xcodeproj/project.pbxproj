@@ -32,6 +32,10 @@
 		A10000000000000000000018 /* Features/Sessions/PhotoTranslationReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* Features/Sessions/PhotoTranslationReviewView.swift */; };
 		A10000000000000000000019 /* Features/Sessions/SystemCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */; };
 		A10000000000000000000020 /* PhotoTranslationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* PhotoTranslationTests.swift */; };
+		A10000000000000000000021 /* Services/VideoTranscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* Services/VideoTranscriptionService.swift */; };
+		A10000000000000000000022 /* Features/Sessions/SystemVideoCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* Features/Sessions/SystemVideoCameraPicker.swift */; };
+		A10000000000000000000023 /* Features/Sessions/VideoTranslationReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* Features/Sessions/VideoTranslationReviewView.swift */; };
+		A10000000000000000000024 /* VideoTranslationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* VideoTranslationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +77,10 @@
 		A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SystemCameraPicker.swift; sourceTree = "<group>"; };
 		A2000000000000000000001B /* PhotoTranslationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTranslationTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* LangNinjaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LangNinjaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000000000000000000001D /* Services/VideoTranscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/VideoTranscriptionService.swift; sourceTree = "<group>"; };
+		A2000000000000000000001E /* Features/Sessions/SystemVideoCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SystemVideoCameraPicker.swift; sourceTree = "<group>"; };
+		A2000000000000000000001F /* Features/Sessions/VideoTranslationReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/VideoTranslationReviewView.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* VideoTranslationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoTranslationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +138,9 @@
 				A20000000000000000000018 /* Services/ImageTextRecognitionService.swift */,
 				A20000000000000000000019 /* Features/Sessions/PhotoTranslationReviewView.swift */,
 				A2000000000000000000001A /* Features/Sessions/SystemCameraPicker.swift */,
+				A2000000000000000000001D /* Services/VideoTranscriptionService.swift */,
+				A2000000000000000000001E /* Features/Sessions/SystemVideoCameraPicker.swift */,
+				A2000000000000000000001F /* Features/Sessions/VideoTranslationReviewView.swift */,
 			);
 			path = LangNinja;
 			sourceTree = "<group>";
@@ -147,6 +158,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000000000000000000001B /* PhotoTranslationTests.swift */,
+				A20000000000000000000020 /* VideoTranslationTests.swift */,
 			);
 			path = LangNinjaTests;
 			sourceTree = "<group>";
@@ -250,6 +262,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000020 /* PhotoTranslationTests.swift in Sources */,
+				A10000000000000000000024 /* VideoTranslationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,6 +292,9 @@
 				A10000000000000000000017 /* Services/ImageTextRecognitionService.swift in Sources */,
 				A10000000000000000000018 /* Features/Sessions/PhotoTranslationReviewView.swift in Sources */,
 				A10000000000000000000019 /* Features/Sessions/SystemCameraPicker.swift in Sources */,
+				A10000000000000000000021 /* Services/VideoTranscriptionService.swift in Sources */,
+				A10000000000000000000022 /* Features/Sessions/SystemVideoCameraPicker.swift in Sources */,
+				A10000000000000000000023 /* Features/Sessions/VideoTranslationReviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,9 +315,9 @@
 				INFOPLIST_FILE = LangNinja/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LangNinja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音并生成翻译。";
-				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片并在设备端识别后翻译。";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音转换为待翻译文字。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音，以及录制带声音的视频并生成翻译。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片，或录制视频并在设备端识别后翻译。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音或视频音频转换为待翻译文字。";
 				INFOPLIST_KEY_TranslationProxyURL = "$(TRANSLATION_PROXY_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -313,7 +329,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.10.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinja;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -341,9 +357,9 @@
 				INFOPLIST_FILE = LangNinja/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LangNinja;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音并生成翻译。";
-				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片并在设备端识别后翻译。";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音转换为待翻译文字。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别双方的语音，以及录制带声音的视频并生成翻译。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄包含文字的照片，或录制视频并在设备端识别后翻译。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将你选择语言的现场语音或视频音频转换为待翻译文字。";
 				INFOPLIST_KEY_TranslationProxyURL = "$(TRANSLATION_PROXY_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -355,7 +371,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.10.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jasonchan.LangNinja;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

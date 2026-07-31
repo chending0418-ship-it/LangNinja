@@ -12,6 +12,8 @@ final class TranslationSegment {
     var createdAt: Date
     var isDemoTranslation: Bool
     var inputKindRawValue: String?
+    var mediaStartTimeSeconds: Double?
+    var mediaEndTimeSeconds: Double?
 
     init(
         id: UUID = UUID(),
@@ -22,7 +24,9 @@ final class TranslationSegment {
         translatedText: String,
         createdAt: Date = .now,
         isDemoTranslation: Bool,
-        inputKind: TranslationInputKind = .text
+        inputKind: TranslationInputKind = .text,
+        mediaStartTimeSeconds: Double? = nil,
+        mediaEndTimeSeconds: Double? = nil
     ) {
         self.id = id
         self.speakerRawValue = speaker.rawValue
@@ -33,6 +37,8 @@ final class TranslationSegment {
         self.createdAt = createdAt
         self.isDemoTranslation = isDemoTranslation
         self.inputKindRawValue = inputKind.rawValue
+        self.mediaStartTimeSeconds = mediaStartTimeSeconds
+        self.mediaEndTimeSeconds = mediaEndTimeSeconds
     }
 
     var speaker: TranslationSpeaker {
@@ -41,6 +47,14 @@ final class TranslationSegment {
 
     var inputKind: TranslationInputKind {
         TranslationInputKind(rawValue: inputKindRawValue ?? "") ?? .text
+    }
+
+    var mediaTimeRangeText: String? {
+        guard let start = mediaStartTimeSeconds,
+              let end = mediaEndTimeSeconds else {
+            return nil
+        }
+        return "\(VideoTimeFormatter.string(from: start))–\(VideoTimeFormatter.string(from: end))"
     }
 }
 

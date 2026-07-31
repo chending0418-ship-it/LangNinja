@@ -18,11 +18,16 @@ struct TranslationComposerView: View {
     @State private var helperText: String?
     @State private var speechRecognizer = SpeechRecognitionService()
     @State private var photoPickerItem: PhotosPickerItem?
+    @State private var videoPickerItem: PhotosPickerItem?
     @State private var preparedPhoto: PreparedPhoto?
-    @State private var isShowingPhotoOptions = false
+    @State private var preparedVideo: PreparedVideo?
+    @State private var isShowingMediaOptions = false
     @State private var isShowingPhotosPicker = false
+    @State private var isShowingVideosPicker = false
     @State private var isShowingCamera = false
+    @State private var isShowingVideoCamera = false
     @State private var isPreparingPhoto = false
+    @State private var isPreparingVideo = false
     @State private var offersSettingsShortcut = false
     @FocusState private var isTextFieldFocused: Bool
 
@@ -35,7 +40,10 @@ struct TranslationComposerView: View {
     }
 
     private var isBusy: Bool {
-        isTranslating || speechRecognizer.isPreparing || isPreparingPhoto
+        isTranslating
+            || speechRecognizer.isPreparing
+            || isPreparingPhoto
+            || isPreparingVideo
     }
 
     private var canSendText: Bool {
@@ -76,9 +84,9 @@ struct TranslationComposerView: View {
 
                 Button {
                     isTextFieldFocused = false
-                    isShowingPhotoOptions = true
+                    isShowingMediaOptions = true
                 } label: {
-                    Image(systemName: "photo.fill")
+                    Image(systemName: "photo.stack.fill")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
                         .frame(width: 44, height: 44)
@@ -86,8 +94,8 @@ struct TranslationComposerView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isBusy || speechRecognizer.isRecording)
-                .accessibilityLabel("照片文字输入")
-                .accessibilityHint("拍摄照片或从照片中选择图片进行文字识别")
+                .accessibilityLabel("媒体输入")
+                .accessibilityHint("拍摄或选择照片和视频进行文字识别或语音翻译")
 
                 Button {
                     Task {
@@ -163,7 +171,11 @@ struct TranslationComposerView: View {
 
             if let statusMessage {
                 HStack(spacing: 6) {
-                    if speechRecognizer.isPreparing || isTranslating || isPreparingPhoto {
+                    if speechRecognizer.isPreparing
+                        || isTranslating
+                        || isPreparingPhoto
+                        || isPreparingVideo
+                    {
                         ProgressView()
                             .controlSize(.small)
                     } else if speechRecognizer.isRecording {
@@ -188,8 +200,8 @@ struct TranslationComposerView: View {
         .padding(.bottom, 12)
         .background(.bar)
         .confirmationDialog(
-            "照片文字输入",
-            isPresented: $isShowingPhotoOptions,
+            "媒体输入",
+            isPresented: $isShowingMediaOptions,
             titleVisibility: .visible
         ) {
             Button("拍照") {
@@ -200,9 +212,17 @@ struct TranslationComposerView: View {
             Button("从照片中选择") {
                 isShowingPhotosPicker = true
             }
+            Button("录制视频") {
+                Task {
+                    await requestVideoCaptureAccessAndPresent()
+                }
+            }
+            Button("选择视频") {
+                isShowingVideosPicker = true
+            }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("照片将在设备端识别；确认后的文字才会发送给翻译服务。")
+            Text("照片和视频只在设备端识别；确认后的文字才会发送给翻译服务。")
         }
         .photosPicker(
             isPresented: $isShowingPhotosPicker,
@@ -216,6 +236,18 @@ struct TranslationComposerView: View {
                 await loadPhotoSelection(item)
             }
         }
+        .photosPicker(
+            isPresented: $isShowingVideosPicker,
+            selection: $videoPickerItem,
+            matching: .videos,
+            preferredItemEncoding: .current
+        )
+        .onChange(of: videoPickerItem) {
+            guard let item = videoPickerItem else { return }
+            Task {
+                await loadVideoSelection(item)
+            }
+        }
         .fullScreenCover(isPresented: $isShowingCamera) {
             SystemCameraPicker { imageData in
                 isShowingCamera = false
@@ -224,6 +256,19 @@ struct TranslationComposerView: View {
                 }
             } onCancel: {
                 isShowingCamera = false
+            }
+            .ignoresSafeArea()
+        }
+        .fullScreenCover(isPresented: $isShowingVideoCamera) {
+            SystemVideoCameraPicker(
+                maximumDuration: VideoInputLimits.firstRelease.maximumDuration
+            ) { videoURL in
+                isShowingVideoCamera = false
+                Task {
+                    await prepareVideo(videoURL)
+                }
+            } onCancel: {
+                isShowingVideoCamera = false
             }
             .ignoresSafeArea()
         }
@@ -238,6 +283,21 @@ struct TranslationComposerView: View {
                 try await performTranslation(
                     sourceText: text,
                     inputKind: .photo
+                )
+            }
+        }
+        .sheet(item: $preparedVideo) { video in
+            VideoTranslationReviewView(
+                video: video,
+                sourceLanguage: sourceLanguage,
+                targetLanguage: targetLanguage,
+                contextualStrings: session.domainTerminology
+            ) { transcriptSegment in
+                try await performTranslation(
+                    sourceText: transcriptSegment.text,
+                    inputKind: .videoAudio,
+                    mediaStartTimeSeconds: transcriptSegment.startTime,
+                    mediaEndTimeSeconds: transcriptSegment.endTime
                 )
             }
         }
@@ -292,6 +352,9 @@ struct TranslationComposerView: View {
         if isPreparingPhoto {
             return "正在载入并优化照片…"
         }
+        if isPreparingVideo {
+            return "正在获取并检查视频…"
+        }
         if speechRecognizer.isPreparing || speechRecognizer.isRecording {
             return speechRecognizer.statusText
         }
@@ -342,12 +405,15 @@ struct TranslationComposerView: View {
         }
     }
 
+    @discardableResult
     private func performTranslation(
         sourceText: String,
-        inputKind: TranslationInputKind
-    ) async throws {
+        inputKind: TranslationInputKind,
+        mediaStartTimeSeconds: Double? = nil,
+        mediaEndTimeSeconds: Double? = nil
+    ) async throws -> String {
         let trimmedText = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedText.isEmpty else { return }
+        guard !trimmedText.isEmpty else { return "" }
 
         let recentContext = session.segments
             .sorted(using: KeyPathComparator(\.createdAt))
@@ -375,13 +441,16 @@ struct TranslationComposerView: View {
             sourceText: trimmedText,
             translatedText: response.translatedText,
             isDemoTranslation: response.isDemo,
-            inputKind: inputKind
+            inputKind: inputKind,
+            mediaStartTimeSeconds: mediaStartTimeSeconds,
+            mediaEndTimeSeconds: mediaEndTimeSeconds
         )
         modelContext.insert(segment)
         session.segments.append(segment)
         session.applyAutomaticTitle(response.suggestedSessionTitle)
         session.updatedAt = .now
         try modelContext.save()
+        return response.translatedText
     }
 
     private func loadPhotoSelection(_ item: PhotosPickerItem) async {
@@ -425,6 +494,50 @@ struct TranslationComposerView: View {
         }
     }
 
+    private func loadVideoSelection(_ item: PhotosPickerItem) async {
+        isTextFieldFocused = false
+        helperText = nil
+        offersSettingsShortcut = false
+        isPreparingVideo = true
+        defer {
+            isPreparingVideo = false
+            videoPickerItem = nil
+        }
+
+        do {
+            guard let pickedVideo = try await item.loadTransferable(type: PickedVideo.self) else {
+                throw VideoInputError.cannotLoadSelection
+            }
+            try Task.checkCancellation()
+            preparedVideo = try await services.videoTranscriptionService.prepareVideo(
+                at: pickedVideo.url
+            )
+        } catch is CancellationError {
+            return
+        } catch {
+            errorTitle = "无法载入视频"
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func prepareVideo(_ videoURL: URL) async {
+        isPreparingVideo = true
+        helperText = nil
+        offersSettingsShortcut = false
+        defer { isPreparingVideo = false }
+
+        do {
+            preparedVideo = try await services.videoTranscriptionService.prepareVideo(
+                at: videoURL
+            )
+        } catch is CancellationError {
+            return
+        } catch {
+            errorTitle = "视频处理失败"
+            errorMessage = error.localizedDescription
+        }
+    }
+
     private func requestCameraAccessAndPresent() async {
         isTextFieldFocused = false
         helperText = nil
@@ -445,6 +558,57 @@ struct TranslationComposerView: View {
         @unknown default:
             showCameraPermissionError()
         }
+    }
+
+    private func requestVideoCaptureAccessAndPresent() async {
+        isTextFieldFocused = false
+        helperText = nil
+        offersSettingsShortcut = false
+
+        let cameraGranted: Bool
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraGranted = true
+        case .notDetermined:
+            cameraGranted = await AVCaptureDevice.requestAccess(for: .video)
+        case .denied, .restricted:
+            cameraGranted = false
+        @unknown default:
+            cameraGranted = false
+        }
+
+        guard cameraGranted else {
+            errorTitle = "无法使用相机"
+            errorMessage = VideoInputError.cameraPermissionDenied.localizedDescription
+            offersSettingsShortcut = true
+            return
+        }
+
+        let microphoneGranted: Bool
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted:
+            microphoneGranted = true
+        case .undetermined:
+            microphoneGranted = await AVAudioApplication.requestRecordPermission()
+        case .denied:
+            microphoneGranted = false
+        @unknown default:
+            microphoneGranted = false
+        }
+
+        guard microphoneGranted else {
+            errorTitle = "无法录制声音"
+            errorMessage = VideoInputError.microphonePermissionDenied.localizedDescription
+            offersSettingsShortcut = true
+            return
+        }
+
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            errorTitle = "相机不可用"
+            errorMessage = VideoInputError.cameraUnavailable.localizedDescription
+            return
+        }
+        isShowingVideoCamera = true
     }
 
     private func presentCameraIfAvailable() {

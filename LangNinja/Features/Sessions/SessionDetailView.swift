@@ -23,7 +23,7 @@ struct SessionDetailView: View {
                         ContentUnavailableView {
                             Label("准备开始翻译", systemImage: "character.viewfinder")
                         } description: {
-                            Text("在下方输入文字、点击麦克风说话，或通过照片识别文字。")
+                            Text("在下方输入文字、点击麦克风说话，或通过照片和视频获取文字。")
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 48)
@@ -184,6 +184,12 @@ private struct SegmentView: View {
                         )
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.tint)
+                    }
+
+                    if let mediaTimeRangeText = segment.mediaTimeRangeText {
+                        Text(mediaTimeRangeText)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .font(.caption)
