@@ -14,7 +14,8 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 
 ## 当前状态
 
-首个本地 MVP 已完成，并通过 iOS Simulator Debug、Release 构建：
+`0.9.0` 本地 MVP 已定稿，里程碑 2 已完成，并通过 iOS Simulator Debug、Release
+构建与真机核心功能验收：
 
 - SwiftUI App 入口与三标签导航
 - SwiftData 本地持久化
@@ -65,7 +66,8 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - iOS Simulator Debug、Release 构建已经通过，iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
 - 已生成并接入深蓝忍者与青绿色翻译气泡组成的正式 App 图标。
 - 项目目录、Xcode 工程、Target、Scheme、App 显示名称和 Bundle ID 均已统一为 `LangNinja`。
-- 代码已发布到 GitHub；`main` 保存稳定基线，本轮开发使用 `dev0.1.0` 分支。
+- 版本号已锁定为 `0.9.0`（Build `1`）；`main` 保存稳定基线，当前开发分支为
+  `dev0.9.0`，两者保持同步。
 - 工程已经收口为 iOS/iPadOS，避免误选纯 Mac 目标导致 `No such module 'UIKit'`。
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
 - 麦克风入口会先读取系统授权状态；已允许时不重复请求，已拒绝时立即提示，只有首次使用
@@ -87,6 +89,8 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - 用户会话和翻译记录使用 SwiftData 保存在本地，业务云端不保存会话。
 - Debug 与 Release 构建已确认注入同一个独立 v-pai 测试 Key，并直接调用真实模型。
 - 私有构建配置被 Git 忽略；源码、Git 历史和公开仓库中不保存 API Key。
+- 已在真机完成 v-pai 直连、多语言领域翻译、语音模型持久下载、真实麦克风识别与
+  停止后自动翻译验收。
 
 LangNinja 当前使用自己的独立开发 Key，与 Jingsen LearningCenter 无关。Key
 位于被忽略且权限受限的 `LangNinja/Config/Secrets.xcconfig`；归档 TestFlight
@@ -125,7 +129,7 @@ iOS 26.1 模拟器运行时已经安装，项目已通过通用 iOS Simulator De
 3. 在 Xcode 顶部运行设备中选择这台真机，然后按 `⌘R`。
 4. 打开 App 的“设置 → 语音模型”，连接 Wi-Fi，分别下载当前会话的双方语言。
 5. 观察真实下载百分比；可以切换到“会话”或“领域”再返回，进度应保持。
-6. 等待两种语言都显示“已准备，可以离线识别”，退出并重新打开 App 后仍应保持该状态。
+6. 等待两种语言都显示“已安装”，退出并重新打开 App 后仍应保持该状态。
 7. 新建对应语言的会话，选择“我”或“对方”，点击麦克风并允许权限。
 8. 说话后再次点击停止；识别文字会进入输入框，并自动开始翻译。
 
@@ -225,12 +229,11 @@ npm test
 
 ## 下一步
 
-1. 连接真机，验证中文和日文模型的真实进度、跨页面持续与重启后保留。
-2. 确认两种模型显示“已准备”，验证实时识别和停止后自动翻译。
-3. 确认会话页显示“v-pai 直连”，完成日/中、英/中、韩/中的真实领域翻译验收。
-4. 补齐核心单元测试和 UI 测试。
-5. 为直连测试 Key 设置额度、费用告警和轮换策略。
-6. 完成隐私复核后准备内部 TestFlight。
+1. 补齐核心模型、服务选择、本地持久化单元测试和关键 UI 测试。
+2. 为直连测试 Key 设置额度、费用告警和轮换策略。
+3. 确认 v-pai 数据保留政策，并复核 App Privacy 清单和隐私标签。
+4. 使用真机 Release 配置完成 Xcode Archive 验证。
+5. 上传 `0.9.0` Build `1` 到 App Store Connect，开始内部 TestFlight。
 
 详细进度见 [TODO.md](TODO.md)。
 

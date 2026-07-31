@@ -8,7 +8,7 @@ v-pai 的 `gpt-5.6-luna`。
 
 - App 名称：`LangNinja`
 - Bundle ID：`com.jasonchan.LangNinja`
-- 当前版本：`0.1.0`
+- 当前版本：`0.9.0`
 - 当前构建号：`1`
 - 最低系统：iOS/iPadOS 26.0
 - 翻译模式：App 直接连接 v-pai
@@ -92,7 +92,7 @@ Apple 官方说明：
 1. 在 Xcode 选中项目和 Target。
 2. 在 `General` 中确认：
 
-   - Version：例如 `0.1.0`
+   - Version：`0.9.0`
    - Build：例如 `1`
 
 3. 顶部运行目标选择 `Any iOS Device (arm64)`，不要选择 Simulator。
