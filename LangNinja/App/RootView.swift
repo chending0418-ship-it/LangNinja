@@ -3,6 +3,8 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppServices.self) private var services
     @AppStorage("builtInDomainSeedVersion")
     private var builtInDomainSeedVersion = 0
     @State private var selectedTab = AppTab.sessions
@@ -43,6 +45,15 @@ struct RootView: View {
                 didSeedDomains = false
             }
         }
+        .task {
+            await services.speechModelManager.restorePersistentModels()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            Task {
+                await services.speechModelManager.resumePersistentDownloads()
+            }
+        }
     }
 }
 
@@ -64,15 +75,13 @@ private struct SpeechModelSettingsView: View {
                             language: language,
                             state: services.speechModelManager.state(for: language)
                         ) {
-                            Task {
-                                await services.speechModelManager.download(language)
-                            }
+                            services.speechModelManager.download(language)
                         }
                     }
                 } header: {
                     Text("语音模型")
                 } footer: {
-                    Text("建议连接 Wi-Fi 后，提前下载会话双方的语言模型。下载由 iOS 管理，不会增加 App 安装包大小。")
+                    Text("建议连接 Wi-Fi 后提前下载会话双方的语言模型。离开本页后下载仍会继续；完成后会保留并供后续启动直接使用。")
                 }
 
                 Section("隐私") {
@@ -131,9 +140,20 @@ private struct SpeechModelRow: View {
         case .notDownloaded:
             Button("下载", action: download)
                 .buttonStyle(.bordered)
-        case .downloading:
-            ProgressView()
-                .controlSize(.small)
+        case let .downloading(progress):
+            VStack(alignment: .trailing, spacing: 4) {
+                if let progress {
+                    ProgressView(value: progress)
+                        .frame(width: 88)
+                    Text(progress.formatted(.percent.precision(.fractionLength(0))))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+            .accessibilityLabel("正在下载")
         case .ready:
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
@@ -154,8 +174,12 @@ private struct SpeechModelRow: View {
             "正在检查…"
         case .notDownloaded:
             "尚未下载"
-        case .downloading:
-            "正在由 iOS 下载并安装…"
+        case let .downloading(progress):
+            if let progress {
+                "正在由 iOS 下载并安装 · \(progress.formatted(.percent.precision(.fractionLength(0))))"
+            } else {
+                "iOS 正在准备下载…"
+            }
         case .ready:
             "已准备，可以离线识别"
         case let .unavailable(message), let .failed(message):

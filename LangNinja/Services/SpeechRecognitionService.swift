@@ -8,7 +8,7 @@ enum SpeechModelState: Equatable {
     case unknown
     case checking
     case notDownloaded
-    case downloading
+    case downloading(progress: Double?)
     case ready
     case unavailable(String)
     case failed(String)
@@ -17,7 +17,28 @@ enum SpeechModelState: Equatable {
 @MainActor
 @Observable
 final class SpeechModelManager {
+    private static let requestedLanguageCodesKey =
+        "speechModelManager.requestedLanguageCodes.v1"
+
     private(set) var states: [String: SpeechModelState] = [:]
+
+    @ObservationIgnored
+    private let defaults: UserDefaults
+    @ObservationIgnored
+    private var requestedLanguageCodes: Set<String>
+    @ObservationIgnored
+    private var activeDownloads: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored
+    private var didRestorePersistentModels = false
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        requestedLanguageCodes = Set(
+            defaults.stringArray(
+                forKey: Self.requestedLanguageCodesKey
+            ) ?? []
+        )
+    }
 
     func state(for language: AppLanguage) -> SpeechModelState {
         states[language.code] ?? .unknown
@@ -31,19 +52,23 @@ final class SpeechModelManager {
 
     @discardableResult
     func refresh(_ language: AppLanguage) async -> SpeechModelState {
-        guard state(for: language) != .downloading else {
-            return .downloading
+        if activeDownloads[language.code] != nil {
+            return state(for: language)
         }
 
         states[language.code] = .checking
 
         do {
             let preparation = try await Self.makePreparation(for: language)
-            try await Self.ensureAssetReservation(for: preparation.locale)
-            let request = try await AssetInventory.assetInstallationRequest(
-                supporting: [preparation.transcriber]
+            let status = await AssetInventory.status(
+                forModules: [preparation.transcriber]
             )
-            let state: SpeechModelState = request == nil ? .ready : .notDownloaded
+            if status == .installed,
+               requestedLanguageCodes.contains(language.code) {
+                try await Self.ensureAssetReservation(for: preparation.locale)
+            }
+
+            let state = Self.state(for: status)
             states[language.code] = state
             return state
         } catch {
@@ -53,22 +78,212 @@ final class SpeechModelManager {
         }
     }
 
-    func download(_ language: AppLanguage) async {
-        guard state(for: language) != .downloading else { return }
-        states[language.code] = .downloading
+    /// Restores reservations and resumes downloads requested in an earlier launch.
+    /// Apple owns the actual asset download; this manager owns the UI observation task.
+    func restorePersistentModels() async {
+        guard !didRestorePersistentModels else { return }
+        didRestorePersistentModels = true
+
+        for language in AppLanguage.supported
+        where requestedLanguageCodes.contains(language.code) {
+            let currentState = await refresh(language)
+            switch currentState {
+            case .notDownloaded, .downloading:
+                download(language)
+            default:
+                break
+            }
+        }
+    }
+
+    /// Rechecks retained models when the app returns to the foreground.
+    func resumePersistentDownloads() async {
+        if !didRestorePersistentModels {
+            await restorePersistentModels()
+            return
+        }
+
+        for language in AppLanguage.supported
+        where requestedLanguageCodes.contains(language.code) {
+            guard activeDownloads[language.code] == nil else { continue }
+            let currentState = await refresh(language)
+            switch currentState {
+            case .notDownloaded, .downloading:
+                download(language)
+            default:
+                break
+            }
+        }
+    }
+
+    /// Starts a manager-owned task so changing tabs does not cancel progress tracking.
+    func download(_ language: AppLanguage) {
+        remember(language)
+        guard activeDownloads[language.code] == nil else { return }
+
+        let existingProgress: Double?
+        if case let .downloading(progress) = state(for: language) {
+            existingProgress = progress
+        } else {
+            existingProgress = nil
+        }
+        states[language.code] = .downloading(progress: existingProgress)
+
+        activeDownloads[language.code] = Task { @MainActor [weak self] in
+            await self?.performDownload(language)
+        }
+    }
+
+    /// Confirms that an installed model is also reserved for this app.
+    func prepareForUse(_ language: AppLanguage) async -> SpeechModelState {
+        let currentState = await refresh(language)
+        guard currentState == .ready else {
+            return currentState
+        }
 
         do {
             let preparation = try await Self.makePreparation(for: language)
             try await Self.ensureAssetReservation(for: preparation.locale)
-            if let request = try await AssetInventory.assetInstallationRequest(
-                supporting: [preparation.transcriber]
-            ) {
-                try await request.downloadAndInstall()
+            remember(language)
+            return .ready
+        } catch {
+            let failureState = Self.state(for: error)
+            states[language.code] = failureState
+            return failureState
+        }
+    }
+
+    private func performDownload(_ language: AppLanguage) async {
+        defer {
+            activeDownloads[language.code] = nil
+        }
+
+        do {
+            let preparation = try await Self.makePreparation(for: language)
+            try await Self.ensureAssetReservation(for: preparation.locale)
+
+            let status = await AssetInventory.status(
+                forModules: [preparation.transcriber]
+            )
+            if status == .installed {
+                states[language.code] = .ready
+                return
             }
-            states[language.code] = .ready
+            guard status != .unsupported else {
+                states[language.code] = .unavailable(
+                    "当前设备不支持\(language.name)"
+                )
+                return
+            }
+
+            guard let request = try await AssetInventory.assetInstallationRequest(
+                supporting: [preparation.transcriber]
+            ) else {
+                await applyCurrentStatus(
+                    for: preparation.transcriber,
+                    language: language
+                )
+                return
+            }
+
+            states[language.code] = .downloading(
+                progress: Self.normalizedProgress(request.progress.fractionCompleted)
+            )
+            let progressTask = observeProgress(
+                request.progress,
+                language: language
+            )
+
+            do {
+                try await request.downloadAndInstall()
+            } catch {
+                progressTask.cancel()
+                let latestStatus = await AssetInventory.status(
+                    forModules: [preparation.transcriber]
+                )
+                if latestStatus == .downloading {
+                    await monitorInstallation(
+                        transcriber: preparation.transcriber,
+                        progress: request.progress,
+                        language: language
+                    )
+                } else {
+                    states[language.code] = Self.state(for: error)
+                }
+                return
+            }
+
+            progressTask.cancel()
+            await monitorInstallation(
+                transcriber: preparation.transcriber,
+                progress: request.progress,
+                language: language
+            )
         } catch {
             states[language.code] = Self.state(for: error)
         }
+    }
+
+    private func observeProgress(
+        _ progress: Progress,
+        language: AppLanguage
+    ) -> Task<Void, Never> {
+        Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                states[language.code] = .downloading(
+                    progress: Self.normalizedProgress(progress.fractionCompleted)
+                )
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+    }
+
+    private func monitorInstallation(
+        transcriber: SpeechTranscriber,
+        progress: Progress,
+        language: AppLanguage
+    ) async {
+        while !Task.isCancelled {
+            let status = await AssetInventory.status(forModules: [transcriber])
+            switch status {
+            case .installed:
+                states[language.code] = .ready
+                return
+            case .unsupported:
+                states[language.code] = .unavailable(
+                    "当前设备不支持\(language.name)"
+                )
+                return
+            case .supported:
+                states[language.code] = .notDownloaded
+                return
+            case .downloading:
+                states[language.code] = .downloading(
+                    progress: Self.normalizedProgress(progress.fractionCompleted)
+                )
+                try? await Task.sleep(for: .seconds(1))
+            @unknown default:
+                states[language.code] = .failed("无法判断语音模型的下载状态")
+                return
+            }
+        }
+    }
+
+    private func applyCurrentStatus(
+        for transcriber: SpeechTranscriber,
+        language: AppLanguage
+    ) async {
+        let status = await AssetInventory.status(forModules: [transcriber])
+        states[language.code] = Self.state(for: status)
+    }
+
+    private func remember(_ language: AppLanguage) {
+        guard requestedLanguageCodes.insert(language.code).inserted else { return }
+        defaults.set(
+            requestedLanguageCodes.sorted(),
+            forKey: Self.requestedLanguageCodesKey
+        )
     }
 
     private nonisolated static func makePreparation(
@@ -98,17 +313,37 @@ final class SpeechModelManager {
             try await AssetInventory.reserve(locale: locale)
         } catch {
             let reservedLocales = await AssetInventory.reservedLocales
-            guard reservedLocales.count >= AssetInventory.maximumReservedLocales,
-                  let localeToRelease = reservedLocales.first
-            else {
-                throw error
+            if reservedLocales.count >= AssetInventory.maximumReservedLocales {
+                throw SpeechModelPreparationError.reservationLimit(
+                    AssetInventory.maximumReservedLocales
+                )
             }
-
-            guard await AssetInventory.release(reservedLocale: localeToRelease) else {
-                throw error
-            }
-            try await AssetInventory.reserve(locale: locale)
+            throw error
         }
+    }
+
+    private nonisolated static func state(
+        for status: AssetInventory.Status
+    ) -> SpeechModelState {
+        switch status {
+        case .unsupported:
+            .unavailable("当前设备不支持此语言的端侧语音识别")
+        case .supported:
+            .notDownloaded
+        case .downloading:
+            .downloading(progress: nil)
+        case .installed:
+            .ready
+        @unknown default:
+            .failed("无法判断语音模型的下载状态")
+        }
+    }
+
+    private nonisolated static func normalizedProgress(
+        _ value: Double
+    ) -> Double? {
+        guard value.isFinite else { return nil }
+        return min(max(value, 0), 1)
     }
 
     private nonisolated static func state(for error: Error) -> SpeechModelState {
@@ -118,6 +353,10 @@ final class SpeechModelManager {
                 return .unavailable("当前设备不支持端侧语音识别")
             case let .unsupportedLanguage(language):
                 return .unavailable("当前设备不支持\(language)")
+            case let .reservationLimit(maximum):
+                return .failed(
+                    "设备最多可保留 \(maximum) 种语音语言，请先在系统中释放不再使用的语言"
+                )
             }
         }
         return .failed(error.localizedDescription)
@@ -169,18 +408,17 @@ final class SpeechRecognitionService {
         statusText = "正在检查\(language.name)语音模型…"
 
         do {
-            let modelState = await modelManager.refresh(language)
+            let modelState = await modelManager.prepareForUse(language)
             switch modelState {
             case .ready:
                 break
             case .unavailable:
                 throw SpeechRecognitionError.speechRecognitionUnavailable
             case .notDownloaded:
-                Task {
-                    await modelManager.download(language)
-                }
+                modelManager.download(language)
                 throw SpeechRecognitionError.modelDownloading(language.name)
             case .downloading:
+                modelManager.download(language)
                 throw SpeechRecognitionError.modelDownloading(language.name)
             case .failed:
                 throw SpeechRecognitionError.assetPreparationFailed(language.name)
@@ -479,4 +717,5 @@ private enum SpeechRecognitionError: LocalizedError {
 private enum SpeechModelPreparationError: Error {
     case deviceUnavailable
     case unsupportedLanguage(String)
+    case reservationLimit(Int)
 }

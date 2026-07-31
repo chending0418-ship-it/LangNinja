@@ -55,7 +55,7 @@
          <EnvironmentVariable
             key = "LANGNINJA_TRANSLATION_PROXY_URL"
             value = "http://127.0.0.1:8787"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </EnvironmentVariable>
       </EnvironmentVariables>
    </LaunchAction>

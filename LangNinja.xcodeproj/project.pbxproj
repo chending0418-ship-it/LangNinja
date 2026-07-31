@@ -7,52 +7,53 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000001 /* LangNinjaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* LangNinjaApp.swift */; };
-		A10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* RootView.swift */; };
-		A10000000000000000000003 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* AppLanguage.swift */; };
-		A10000000000000000000004 /* DomainProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* DomainProfile.swift */; };
-		A10000000000000000000005 /* TranslationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* TranslationSession.swift */; };
-		A10000000000000000000006 /* TranslationSegment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* TranslationSegment.swift */; };
-		A10000000000000000000007 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* AppServices.swift */; };
-		A10000000000000000000008 /* DomainSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* DomainSeeder.swift */; };
-		A10000000000000000000009 /* TranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TranslationService.swift */; };
-		A1000000000000000000000A /* OpenAICompatibleTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* OpenAICompatibleTranslationService.swift */; };
-		A1000000000000000000000B /* SessionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* SessionListView.swift */; };
-		A1000000000000000000000C /* NewSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* NewSessionView.swift */; };
-		A1000000000000000000000D /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* SessionDetailView.swift */; };
-		A1000000000000000000000E /* TranslationComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* TranslationComposerView.swift */; };
-		A1000000000000000000000F /* DomainLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* DomainLibraryView.swift */; };
-		A10000000000000000000010 /* AddDomainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* AddDomainView.swift */; };
-		A10000000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Assets.xcassets */; };
-		A10000000000000000000012 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* PrivacyInfo.xcprivacy */; };
-		A10000000000000000000014 /* SpeechRecognitionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* SpeechRecognitionService.swift */; };
-		A10000000000000000000015 /* TranslationServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* TranslationServiceFactory.swift */; };
-		A10000000000000000000016 /* ProxyTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* ProxyTranslationService.swift */; };
+		A10000000000000000000001 /* App/LangNinjaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App/LangNinjaApp.swift */; };
+		A10000000000000000000002 /* App/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* App/RootView.swift */; };
+		A10000000000000000000003 /* Models/AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Models/AppLanguage.swift */; };
+		A10000000000000000000004 /* Models/DomainProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Models/DomainProfile.swift */; };
+		A10000000000000000000005 /* Models/TranslationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* Models/TranslationSession.swift */; };
+		A10000000000000000000006 /* Models/TranslationSegment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* Models/TranslationSegment.swift */; };
+		A10000000000000000000007 /* Services/AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* Services/AppServices.swift */; };
+		A10000000000000000000008 /* Services/DomainSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* Services/DomainSeeder.swift */; };
+		A10000000000000000000009 /* Services/TranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* Services/TranslationService.swift */; };
+		A1000000000000000000000A /* Services/OpenAICompatibleTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* Services/OpenAICompatibleTranslationService.swift */; };
+		A1000000000000000000000B /* Features/Sessions/SessionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* Features/Sessions/SessionListView.swift */; };
+		A1000000000000000000000C /* Features/Sessions/NewSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* Features/Sessions/NewSessionView.swift */; };
+		A1000000000000000000000D /* Features/Sessions/SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* Features/Sessions/SessionDetailView.swift */; };
+		A1000000000000000000000E /* Features/Sessions/TranslationComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* Features/Sessions/TranslationComposerView.swift */; };
+		A1000000000000000000000F /* Features/Domains/DomainLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* Features/Domains/DomainLibraryView.swift */; };
+		A10000000000000000000010 /* Features/Domains/AddDomainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Features/Domains/AddDomainView.swift */; };
+		A10000000000000000000011 /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Resources/Assets.xcassets */; };
+		A10000000000000000000012 /* Resources/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* Resources/PrivacyInfo.xcprivacy */; };
+		A10000000000000000000014 /* Services/SpeechRecognitionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* Services/SpeechRecognitionService.swift */; };
+		A10000000000000000000015 /* Services/TranslationServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* Services/TranslationServiceFactory.swift */; };
+		A10000000000000000000016 /* Services/ProxyTranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* Services/ProxyTranslationService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A20000000000000000000001 /* LangNinjaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/LangNinjaApp.swift; sourceTree = "<group>"; };
-		A20000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/RootView.swift; sourceTree = "<group>"; };
-		A20000000000000000000003 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AppLanguage.swift; sourceTree = "<group>"; };
-		A20000000000000000000004 /* DomainProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/DomainProfile.swift; sourceTree = "<group>"; };
-		A20000000000000000000005 /* TranslationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TranslationSession.swift; sourceTree = "<group>"; };
-		A20000000000000000000006 /* TranslationSegment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TranslationSegment.swift; sourceTree = "<group>"; };
-		A20000000000000000000007 /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/AppServices.swift; sourceTree = "<group>"; };
-		A20000000000000000000008 /* DomainSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/DomainSeeder.swift; sourceTree = "<group>"; };
-		A20000000000000000000009 /* TranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TranslationService.swift; sourceTree = "<group>"; };
-		A2000000000000000000000A /* OpenAICompatibleTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/OpenAICompatibleTranslationService.swift; sourceTree = "<group>"; };
-		A2000000000000000000000B /* SessionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SessionListView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000C /* NewSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/NewSessionView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000D /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SessionDetailView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000E /* TranslationComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/TranslationComposerView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000F /* DomainLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Domains/DomainLibraryView.swift; sourceTree = "<group>"; };
-		A20000000000000000000010 /* AddDomainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Domains/AddDomainView.swift; sourceTree = "<group>"; };
-		A20000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
-		A20000000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A20000000000000000000001 /* App/LangNinjaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/LangNinjaApp.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* App/RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/RootView.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* Models/AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AppLanguage.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* Models/DomainProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/DomainProfile.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* Models/TranslationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TranslationSession.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* Models/TranslationSegment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TranslationSegment.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* Services/AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/AppServices.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* Services/DomainSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/DomainSeeder.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* Services/TranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TranslationService.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* Services/OpenAICompatibleTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/OpenAICompatibleTranslationService.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* Features/Sessions/SessionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SessionListView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* Features/Sessions/NewSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/NewSessionView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* Features/Sessions/SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/SessionDetailView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* Features/Sessions/TranslationComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sessions/TranslationComposerView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* Features/Domains/DomainLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Domains/DomainLibraryView.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* Features/Domains/AddDomainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Domains/AddDomainView.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* Resources/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		A20000000000000000000012 /* Resources/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A20000000000000000000013 /* LangNinja.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LangNinja.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A20000000000000000000014 /* SpeechRecognitionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/SpeechRecognitionService.swift; sourceTree = "<group>"; };
-		A20000000000000000000015 /* TranslationServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TranslationServiceFactory.swift; sourceTree = "<group>"; };
-		A20000000000000000000016 /* ProxyTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ProxyTranslationService.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* Services/SpeechRecognitionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/SpeechRecognitionService.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* Services/TranslationServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TranslationServiceFactory.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* Services/ProxyTranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/ProxyTranslationService.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* Config/Build.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Build.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,27 +78,28 @@
 		A40000000000000000000002 /* LangNinja */ = {
 			isa = PBXGroup;
 			children = (
-				A20000000000000000000001 /* LangNinjaApp.swift */,
-				A20000000000000000000002 /* RootView.swift */,
-				A20000000000000000000003 /* AppLanguage.swift */,
-				A20000000000000000000004 /* DomainProfile.swift */,
-				A20000000000000000000005 /* TranslationSession.swift */,
-				A20000000000000000000006 /* TranslationSegment.swift */,
-				A20000000000000000000007 /* AppServices.swift */,
-				A20000000000000000000008 /* DomainSeeder.swift */,
-				A20000000000000000000009 /* TranslationService.swift */,
-				A2000000000000000000000A /* OpenAICompatibleTranslationService.swift */,
-				A2000000000000000000000B /* SessionListView.swift */,
-				A2000000000000000000000C /* NewSessionView.swift */,
-				A2000000000000000000000D /* SessionDetailView.swift */,
-				A2000000000000000000000E /* TranslationComposerView.swift */,
-				A2000000000000000000000F /* DomainLibraryView.swift */,
-				A20000000000000000000010 /* AddDomainView.swift */,
-				A20000000000000000000011 /* Assets.xcassets */,
-				A20000000000000000000012 /* PrivacyInfo.xcprivacy */,
-				A20000000000000000000014 /* SpeechRecognitionService.swift */,
-				A20000000000000000000015 /* TranslationServiceFactory.swift */,
-				A20000000000000000000016 /* ProxyTranslationService.swift */,
+				A20000000000000000000001 /* App/LangNinjaApp.swift */,
+				A20000000000000000000002 /* App/RootView.swift */,
+				A20000000000000000000003 /* Models/AppLanguage.swift */,
+				A20000000000000000000004 /* Models/DomainProfile.swift */,
+				A20000000000000000000005 /* Models/TranslationSession.swift */,
+				A20000000000000000000006 /* Models/TranslationSegment.swift */,
+				A20000000000000000000007 /* Services/AppServices.swift */,
+				A20000000000000000000008 /* Services/DomainSeeder.swift */,
+				A20000000000000000000009 /* Services/TranslationService.swift */,
+				A2000000000000000000000A /* Services/OpenAICompatibleTranslationService.swift */,
+				A2000000000000000000000B /* Features/Sessions/SessionListView.swift */,
+				A2000000000000000000000C /* Features/Sessions/NewSessionView.swift */,
+				A2000000000000000000000D /* Features/Sessions/SessionDetailView.swift */,
+				A2000000000000000000000E /* Features/Sessions/TranslationComposerView.swift */,
+				A2000000000000000000000F /* Features/Domains/DomainLibraryView.swift */,
+				A20000000000000000000010 /* Features/Domains/AddDomainView.swift */,
+				A20000000000000000000011 /* Resources/Assets.xcassets */,
+				A20000000000000000000012 /* Resources/PrivacyInfo.xcprivacy */,
+				A20000000000000000000014 /* Services/SpeechRecognitionService.swift */,
+				A20000000000000000000015 /* Services/TranslationServiceFactory.swift */,
+				A20000000000000000000016 /* Services/ProxyTranslationService.swift */,
+				A20000000000000000000017 /* Config/Build.xcconfig */,
 			);
 			path = LangNinja;
 			sourceTree = "<group>";
@@ -172,8 +174,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000011 /* Assets.xcassets in Resources */,
-				A10000000000000000000012 /* PrivacyInfo.xcprivacy in Resources */,
+				A10000000000000000000011 /* Resources/Assets.xcassets in Resources */,
+				A10000000000000000000012 /* Resources/PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -184,25 +186,25 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000001 /* LangNinjaApp.swift in Sources */,
-				A10000000000000000000002 /* RootView.swift in Sources */,
-				A10000000000000000000003 /* AppLanguage.swift in Sources */,
-				A10000000000000000000004 /* DomainProfile.swift in Sources */,
-				A10000000000000000000005 /* TranslationSession.swift in Sources */,
-				A10000000000000000000006 /* TranslationSegment.swift in Sources */,
-				A10000000000000000000007 /* AppServices.swift in Sources */,
-				A10000000000000000000008 /* DomainSeeder.swift in Sources */,
-				A10000000000000000000009 /* TranslationService.swift in Sources */,
-				A1000000000000000000000A /* OpenAICompatibleTranslationService.swift in Sources */,
-				A1000000000000000000000B /* SessionListView.swift in Sources */,
-				A1000000000000000000000C /* NewSessionView.swift in Sources */,
-				A1000000000000000000000D /* SessionDetailView.swift in Sources */,
-				A1000000000000000000000E /* TranslationComposerView.swift in Sources */,
-				A1000000000000000000000F /* DomainLibraryView.swift in Sources */,
-				A10000000000000000000010 /* AddDomainView.swift in Sources */,
-				A10000000000000000000014 /* SpeechRecognitionService.swift in Sources */,
-				A10000000000000000000015 /* TranslationServiceFactory.swift in Sources */,
-				A10000000000000000000016 /* ProxyTranslationService.swift in Sources */,
+				A10000000000000000000001 /* App/LangNinjaApp.swift in Sources */,
+				A10000000000000000000002 /* App/RootView.swift in Sources */,
+				A10000000000000000000003 /* Models/AppLanguage.swift in Sources */,
+				A10000000000000000000004 /* Models/DomainProfile.swift in Sources */,
+				A10000000000000000000005 /* Models/TranslationSession.swift in Sources */,
+				A10000000000000000000006 /* Models/TranslationSegment.swift in Sources */,
+				A10000000000000000000007 /* Services/AppServices.swift in Sources */,
+				A10000000000000000000008 /* Services/DomainSeeder.swift in Sources */,
+				A10000000000000000000009 /* Services/TranslationService.swift in Sources */,
+				A1000000000000000000000A /* Services/OpenAICompatibleTranslationService.swift in Sources */,
+				A1000000000000000000000B /* Features/Sessions/SessionListView.swift in Sources */,
+				A1000000000000000000000C /* Features/Sessions/NewSessionView.swift in Sources */,
+				A1000000000000000000000D /* Features/Sessions/SessionDetailView.swift in Sources */,
+				A1000000000000000000000E /* Features/Sessions/TranslationComposerView.swift in Sources */,
+				A1000000000000000000000F /* Features/Domains/DomainLibraryView.swift in Sources */,
+				A10000000000000000000010 /* Features/Domains/AddDomainView.swift in Sources */,
+				A10000000000000000000014 /* Services/SpeechRecognitionService.swift in Sources */,
+				A10000000000000000000015 /* Services/TranslationServiceFactory.swift in Sources */,
+				A10000000000000000000016 /* Services/ProxyTranslationService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -211,12 +213,13 @@
 /* Begin XCBuildConfiguration section */
 		A80000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000017 /* Config/Build.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = JUTVG7XR9H;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LangNinja/Resources/Info.plist;
@@ -251,12 +254,13 @@
 		};
 		A80000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000017 /* Config/Build.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = JUTVG7XR9H;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = LangNinja/Resources/Info.plist;

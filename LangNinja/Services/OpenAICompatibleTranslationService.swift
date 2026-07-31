@@ -5,8 +5,8 @@ enum TranslationModelDefaults {
     static let developmentBaseURL = URL(string: "https://api.vveai.com/v1")!
 }
 
-/// 兼容 Jingsen LearningCenter 所用的 OpenAI-compatible 请求方式。
-/// 当前 App 不实例化本服务，也不在客户端保存正式 API Key。
+/// 兼容 v-pai/OpenAI-compatible 请求方式。
+/// 测试版本由本机私有构建配置注入 API Key，并通过 HTTPS 直接调用。
 actor OpenAICompatibleTranslationService: TranslationService {
     struct Configuration: Sendable {
         let baseURL: URL

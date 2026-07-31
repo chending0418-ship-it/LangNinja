@@ -16,7 +16,7 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 
 首个本地 MVP 已完成，并通过 iOS Simulator Debug、Release 构建：
 
-- SwiftUI App 入口与双标签导航
+- SwiftUI App 入口与三标签导航
 - SwiftData 本地持久化
 - 会话创建、搜索、归档、恢复与删除
 - 首次翻译后自动生成会话名称
@@ -24,7 +24,8 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 - 通过“我 / 对方”分段选择器切换语言方向
 - 文字直接发送；语音停止后自动翻译并保存
 - iOS 26 `SpeechAnalyzer` 设备端语音识别
-- “设置 → 语音模型”可提前下载并检查各语言模型
+- “设置 → 语音模型”可提前下载、查看真实进度并检查各语言模型
+- 语音模型下载跨页面持续，完成后在后续启动中保留使用
 - 内置领域和本地自定义领域
 - 在新建会话中直接添加并选中新领域
 - iPhone 单列推进导航、底部标签与安全区操作
@@ -32,18 +33,22 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 - 双方对齐的翻译气泡和受控的宽屏阅读宽度
 - 可替换的 `TranslationService` 协议
 - OpenAI-compatible 远程适配器，默认模型为 `gpt-5.6-luna`
-- 自动选择代理、Debug 直连或本地演示服务
+- 真机与 TestFlight 构建直接通过 HTTPS 调用 v-pai
 - 无状态翻译代理、本地开发代理及零依赖测试
 - App Privacy manifest
 
-远程模型接口已经接线。新的独立 v-pai Key 只保存在本地代理配置中，已经成功
-调用 `gpt-5.6-luna` 完成日语→中文棒球翻译，并验证 JSON response format 与
-自动会话标题。Xcode Debug Scheme 当前已启用本地代理，运行后会话页应显示
-“在线翻译”。
+远程模型接口已经接线。新的独立 v-pai Key 由本机私有的
+`LangNinja/Config/Secrets.xcconfig` 注入 Debug、Release 和 TestFlight 构建，
+该文件被 Git 忽略且不会进入仓库。App 通过 HTTPS 直接调用
+`gpt-5.6-luna`，不依赖 Mac 或局域网代理；会话页应显示“v-pai 直连”。
 
 语音识别使用 Apple 原生 `SpeechAnalyzer`。首次使用前，用户在“设置 → 语音模型”
 提前下载会话双方的语言模型；模型由 iOS 保存和管理，不进入 App 安装包。只有模型显示
-“已准备”后，麦克风入口才会开始录音。当前端侧识别流程不请求旧式
+“已准备”后，麦克风入口才会开始录音。“已准备”只对应 Apple 返回的
+`AssetInventory.Status.installed`，不会再根据安装请求是否为空进行推断。下载期间展示
+Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；App 会记录用户请求过的
+语言，并在后续启动或回到前台时恢复预留和状态跟踪，已安装模型不会重复下载。当前端侧
+识别流程不请求旧式
 `SFSpeechRecognizer` 授权，领域术语会作为识别上下文，以改善专业词汇准确率。
 如果用户在模型尚未准备时点击麦克风，App 会提示语音暂时不可用，并立即在后台启动
 该语言模型的下载；下载完成后再次点击即可录音。
@@ -57,24 +62,26 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 - iOS Simulator Debug、Release 构建已经通过，iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
 - 已生成并接入深蓝忍者与青绿色翻译气泡组成的正式 App 图标。
 - 项目目录、Xcode 工程、Target、Scheme、App 显示名称和 Bundle ID 均已统一为 `LangNinja`。
-- 代码已发布到 GitHub；`main` 保存当前稳定基线，日常开发在 `dev0.0.2` 分支继续。
+- 代码已发布到 GitHub；`main` 保存稳定基线，本轮开发使用 `dev0.1.0` 分支。
 - 工程已经收口为 iOS/iPadOS，避免误选纯 Mac 目标导致 `No such module 'UIKit'`。
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
-- 新增语音模型设置页，可提前检查、下载和重试简体中文、日语、英语与韩语模型。
-- 录音前会重新检查模型状态；模型未准备时引导用户前往设置，不再临时下载。
-- 离线语音模型会显式预留 locale，修复未订阅 transcription 资源的错误。
+- 新增语音模型设置页，可提前检查、下载、查看进度和重试简体中文、日语、英语与韩语模型。
+- 录音前会重新检查系统安装状态；模型未准备时给出提示并启动后台下载。
+- 离线语音模型会显式预留 locale，且不会为了新语言自动释放已经保留的模型。
+- App 会持久记录请求过的语言，切换页面不取消下载，重新启动后恢复预留和未完成下载。
 - 音频转换输入状态已封装为线程安全对象，Swift 6 并发警告已消除。
 - 内置领域只在版本变化时初始化，不再在每次启动时重复查询和保存。
 - Instruments 启动采样约 0.4 秒进入 SwiftUI 初始化；Xcode 首次构建和模拟器安装不计入 App 启动时间。
 - 翻译页已经改为统一输入器，不再打开独立的文字/语音表单。
 - 文字输入点击发送；语音输入再次点击停止后自动翻译并保存。
 - 用户会话和翻译记录使用 SwiftData 保存在本地，业务云端不保存会话。
-- 本地真实模型调用已经通过，项目和 iOS App 中没有保存 API Key。
-- 本地代理使用被 Git 忽略的 `server/.env.local` 保存 LangNinja 独立开发 Key。
+- Debug 与 Release 构建已确认注入同一个独立 v-pai 测试 Key，并直接调用真实模型。
+- 私有构建配置被 Git 忽略；源码、Git 历史和公开仓库中不保存 API Key。
 
 LangNinja 当前使用自己的独立开发 Key，与 Jingsen LearningCenter 无关。Key
-位于被忽略且权限受限的 `server/.env.local`；不要把它加入 Xcode、提交到 Git
-或发送到聊天中。
+位于被忽略且权限受限的 `LangNinja/Config/Secrets.xcconfig`；归档 TestFlight
+时会进入 App 构建产物。HTTPS 可以防止网络抓包看到明文，但客户端内置 Key
+仍可能被运行时分析提取，因此测试 Key 必须设置额度、监控并定期轮换。
 
 ## 本地启动
 
@@ -107,21 +114,13 @@ iOS 26.1 模拟器运行时已经安装，项目已通过通用 iOS Simulator De
 2. 在 Xcode 选中项目 `LangNinja`，进入 `Signing & Capabilities`，为 Target 选择自己的 Team。
 3. 在 Xcode 顶部运行设备中选择这台真机，然后按 `⌘R`。
 4. 打开 App 的“设置 → 语音模型”，连接 Wi-Fi，分别下载当前会话的双方语言。
-5. 等待两种语言都显示“已准备，可以离线识别”。
-6. 新建对应语言的会话，选择“我”或“对方”，点击麦克风并允许权限。
-7. 说话后再次点击停止；识别文字会进入输入框，并自动开始翻译。
+5. 观察真实下载百分比；可以切换到“会话”或“领域”再返回，进度应保持。
+6. 等待两种语言都显示“已准备，可以离线识别”，退出并重新打开 App 后仍应保持该状态。
+7. 新建对应语言的会话，选择“我”或“对方”，点击麦克风并允许权限。
+8. 说话后再次点击停止；识别文字会进入输入框，并自动开始翻译。
 
-只验证端侧语音时，可在
-`Product → Scheme → Edit Scheme → Run → Arguments` 中暂时关闭
-`LANGNINJA_TRANSLATION_PROXY_URL`，让 App 使用本地演示翻译。
-
-若要同时验证真实 v-pai 翻译，iPhone 和 Mac 需要连接同一可信 Wi-Fi：
-
-1. 在 `server/.env.local` 增加 `LANGNINJA_PROXY_HOST=0.0.0.0`，然后启动本地代理。
-2. 查询 Mac 的局域网 IP，并把 Scheme 中的代理地址改为
-   `http://<Mac 的局域网 IP>:8787`；真机上的 `127.0.0.1` 指向 iPhone 自己。
-3. 首次连接时允许 LangNinja 访问本地网络，并在 macOS 防火墙提示中允许 Node 接收连接。
-4. 测试完成后停止代理，并把监听地址恢复为 `127.0.0.1`。
+无需启动本地代理，也不要求 iPhone 与 Mac 处于同一 Wi-Fi。只要设备能够访问互联网，
+翻译就会直接请求 v-pai。会话页服务状态应显示“v-pai 直连”，不应显示“本地演示”。
 
 ## 移动端布局
 
@@ -140,6 +139,7 @@ LangNinja/
 │   ├── App/             App 入口与根导航
 │   ├── Features/        领域库与翻译会话
 │   ├── Models/          SwiftData 数据模型
+│   ├── Config/          构建配置；私有 Secrets.xcconfig 不提交
 │   ├── Resources/       资源与隐私清单
 │   └── Services/        领域初始化与翻译服务
 └── server/              无状态翻译代理、配置示例与测试
@@ -160,29 +160,36 @@ LangNinja/
 
 系统提示词强制模型只翻译原文，并把会话领域、专家说明、术语以及最近翻译上下文用于消歧。首次翻译会额外生成一个使用“我的语言”的短标题；离线演示环境使用本地规则生成标题。
 
-正式版不会把 API Key 写入 iOS App，也不会提交密钥文件。计划由无状态服务端代理请求，并关闭请求正文日志；模型提供方是否支持零保留仍需在上线前确认。翻译时原文会被发送到翻译服务，但 App 自己不会把会话上传到业务云端。
+当前真机和 TestFlight 测试版会把独立测试 Key 注入 App 构建产物，App 通过 HTTPS
+直接请求 v-pai。密钥文件不会提交到 Git，但客户端密钥无法做到绝对保密，因此必须限制
+额度并监控使用量。翻译时原文会被发送到 v-pai，但 App 自己不会把会话上传到业务云端。
 
 ### 服务选择
 
 App 启动时按以下顺序选择翻译服务：
 
-1. `LANGNINJA_TRANSLATION_PROXY_URL` 环境变量或 Release 的 `TRANSLATION_PROXY_URL` 构建设置。
-2. 仅 Debug：`LANGNINJA_VPAI_API_KEY` 开发直连。
+1. 私有构建配置或 `LANGNINJA_VPAI_API_KEY` 提供 Key 时，直接连接 v-pai。
+2. 明确配置代理 URL 时使用代理。
 3. 没有配置时回落到本地演示。
 
-Release 构建不会读取直连 API Key。代理 URL 不是秘密，可以写入 Release 构建设置。
+Debug 和 Release 使用相同的私有配置，因此 Xcode 真机运行与 TestFlight 都会直连。
 
-### Debug 开发直连
+### 真机与 TestFlight 直连
 
-在 Xcode 的 `Product → Scheme → Edit Scheme → Run → Arguments` 中添加环境变量：
+本机使用被 Git 忽略的文件：
 
 ```text
-LANGNINJA_VPAI_API_KEY=<新的测试 Key>
-LANGNINJA_VPAI_BASE_URL=https://api.vveai.com/v1
-LANGNINJA_VPAI_MODEL=gpt-5.6-luna
+LangNinja/Config/Secrets.xcconfig
 ```
 
-只有 API Key 是必填项。环境变量不会写入工程；不要把 Key 放进 Info.plist、Swift 文件或 `.xcconfig`。
+内容为：
+
+```text
+VPAI_API_KEY = <独立测试 Key>
+```
+
+`Build.xcconfig` 会在 Debug 与 Release 中包含该私有文件。归档前必须确认它存在；
+不要强制加入 Git。
 
 ### 无状态代理
 
@@ -208,11 +215,14 @@ npm test
 
 ## 下一步
 
-1. 连接真机，在“设置 → 语音模型”下载中文和日文模型并确认显示“已准备”。
-2. 在真机验证中文、日文实时识别和停止后自动翻译。
-3. 确认会话页显示“在线翻译”，完成日/中、英/中、韩/中的真实领域翻译验收。
+1. 连接真机，验证中文和日文模型的真实进度、跨页面持续与重启后保留。
+2. 确认两种模型显示“已准备”，验证实时识别和停止后自动翻译。
+3. 确认会话页显示“v-pai 直连”，完成日/中、英/中、韩/中的真实领域翻译验收。
 4. 补齐核心单元测试和 UI 测试。
-5. 部署无状态代理，增加速率限制、费用告警和 App Attest/DeviceCheck。
+5. 为直连测试 Key 设置额度、费用告警和轮换策略。
 6. 完成隐私复核后准备内部 TestFlight。
 
 详细进度见 [TODO.md](TODO.md)。
+
+邀请朋友参与真实 TestFlight 测试的完整步骤见
+[docs/TESTFLIGHT_FRIEND_TESTING.md](docs/TESTFLIGHT_FRIEND_TESTING.md)。

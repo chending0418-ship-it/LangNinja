@@ -6,8 +6,8 @@
 
 - iOS Simulator 本地 MVP 已完成，可以编译并启动。
 - 会话、领域、本地保存、归档、删除、自动标题和统一翻译输入器已接通。
-- 原生语音识别已改为使用前在“设置 → 语音模型”预先下载，等待真机验证。
-- 模型客户端、无状态代理和本地开发代理已完成；新的独立 v-pai Key 仅保存在本地代理配置中。
+- 原生语音识别已接入真实安装状态、下载进度、跨页面任务和持久预留，等待真机验收。
+- 真机与 TestFlight 已改为通过 HTTPS 直接调用 v-pai；独立测试 Key 由 Git 忽略的私有构建配置注入。
 - iOS 26.1 模拟器运行时已安装，并已创建 iPhone 17 Pro 与 11 英寸 iPad Pro 测试设备。
 - iOS Simulator Debug、Release 构建已通过；iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
 - 工程目标已收口为 iOS/iPadOS，已消除误选纯 Mac 导致的 UIKit 编译错误。
@@ -34,8 +34,8 @@
 - [x] 建立 OpenAI-compatible 翻译适配器
 - [x] 默认模型设为 `gpt-5.6-luna`
 - [x] 严格 JSON 翻译响应：只返回译文，不回答原文中的问题
-- [x] 实现翻译服务自动选择：代理 → Debug 直连 → 本地演示
-- [x] 实现无状态翻译代理模板，API Key 只保存在服务端 Secret
+- [x] 实现翻译服务自动选择：v-pai 直连 → 明确配置的代理 → 本地演示
+- [x] 保留无状态翻译代理模板，并支持私有构建配置注入独立测试 Key
 - [x] 增加请求大小、术语数量和上下文数量校验
 - [x] 增加 45 秒超时、一次瞬时错误重试和用户可读错误
 - [x] 禁用 URL Cache，并为代理响应设置 `Cache-Control: no-store`
@@ -51,11 +51,16 @@
 - [x] 修复麦克风授权回调跨 Actor 导致的 `EXC_BREAKPOINT`
 - [x] 改用 `AVAudioApplication` 原生 async 麦克风授权，移除不需要的旧式 Speech 授权请求
 - [x] 消除音频转换输入回调的 Swift 6 并发警告
-- [x] 在查询模型前显式预留 Speech locale，修复 `not subscribed to transcription` 错误
+- [x] 在下载和使用模型前显式预留 Speech locale，修复 `not subscribed to transcription` 错误
 - [x] 将语音模型错误改为中文提示，并与翻译错误区分
 - [x] 新增“设置 → 语音模型”，显示检查、下载、已准备、不支持和失败状态
-- [x] 将模型下载与录音拆分；录音只使用已准备的模型，不在点击麦克风后临时下载
+- [x] 将模型下载与录音拆分；录音只使用系统确认已经安装的模型
 - [x] 模型未准备时点击麦克风，提示语音暂时不可用并自动开始后台下载
+- [x] 只以 `AssetInventory.Status.installed` 判定“已准备”，消除错误的完成状态
+- [x] 使用 Apple `Progress` 展示语音模型真实下载百分比
+- [x] 下载任务由全局服务持有，切换标签或页面后继续下载和更新状态
+- [x] 持久记录请求过的语言，App 重启或回到前台时恢复预留和未完成下载
+- [x] 不再为下载新语言自动释放已经保留的语音 locale
 - [x] 将内置领域初始化版本化，避免每次启动重复查询和保存
 - [x] 使用 Instruments 验证启动过程，约 0.4 秒进入 SwiftUI 初始化阶段
 - [x] 在新建会话内新增领域，并自动选中新领域
@@ -76,30 +81,32 @@
 - [x] 通过通用 iOS Simulator Debug、Release 构建
 - [x] 用户手动启动 iPhone 模拟器并确认主要 UI 基本正常
 - [x] 移除纯 Mac 运行目标，修复误选目标时的 `No such module 'UIKit'`
-- [x] 新增本地代理，并兼容 Jingsen LearningCenter 的环境变量名称
-- [x] 在 Xcode Scheme 预置默认关闭的本地代理 URL，不保存 API Key
-- [x] 增加仅限本地网络的 ATS 声明，生产远程接口仍要求 HTTPS
-- [x] 使用独立的新 v-pai Key 启动本地代理，Key 未进入 App 或工程文件
+- [x] 保留本地代理实现，并兼容 Jingsen LearningCenter 的环境变量名称
+- [x] 保持 Xcode Scheme 中的本地代理 URL 关闭
+- [x] 移除不再需要的本地网络权限和 ATS 例外，直连接口使用 HTTPS
 - [x] 真实调用 `gpt-5.6-luna` 完成日语→中文棒球翻译
 - [x] 确认真实接口支持 JSON response format 与自动会话标题
-- [x] 启用 Xcode Scheme 中的本地代理 URL，等待 App 内手动验收
+- [x] 改为 Debug、Release 和 TestFlight 统一直连 v-pai，不依赖 Mac 本地代理
+- [x] 使用被 Git 忽略的 `Secrets.xcconfig` 注入独立测试 Key
+- [x] 验证 Debug 与 Release 真机构建均正确注入 Key
 
 ## 里程碑 2：核心功能验收（进行中）
 
 - [x] 在 iPhone 模拟器验证麦克风授权不再发生 `EXC_BREAKPOINT`
-- [ ] 在 App 内完成本地代理端到端翻译验收
+- [ ] 在真机完成 v-pai 直连端到端翻译验收
 - [ ] 使用真实接口完成日/中、英/中、韩/中的领域翻译验收
 - [ ] 在真机设置页下载中文、日文模型并确认显示“已准备”
+- [ ] 在真机验证下载百分比会更新，切换页面后下载和进度继续
+- [ ] 在真机重启 App，确认已安装模型不重复下载并仍显示“已准备”
 - [ ] 在真机验证真实麦克风输入、端侧识别和停止后自动翻译
-- [ ] 验收拒绝麦克风权限、代理离线、超时和接口限流时的错误提示与恢复
+- [ ] 验收拒绝麦克风权限、网络离线、超时和接口限流时的错误提示与恢复
 
 ## 里程碑 3：内部 TestFlight
 
 - [ ] 增加朗读译文
 - [ ] 增加核心模型、服务选择和本地持久化单元测试
 - [ ] 增加创建会话、翻译、归档和删除 UI 测试
-- [ ] 部署无状态代理并配置新的 v-pai API Key
-- [ ] 增加代理速率限制、费用告警和 App Attest/DeviceCheck
+- [ ] 为 TestFlight 直连测试 Key 配置额度、费用告警和轮换策略
 - [ ] 确认 v-pai 数据保留政策并复核 App Privacy 清单和隐私标签
 - [ ] 检查启动画面、显示名称和应用分类
 - [ ] 配置 Apple Developer Team、正式 Bundle ID、版本号和构建号
@@ -123,17 +130,18 @@
 
 ## 下次恢复开发
 
-1. 连接真机，在“设置 → 语音模型”下载中文和日文模型。
-2. 确认模型显示“已准备”，验证实时识别和停止后自动翻译。
-3. 确认会话页显示“在线翻译”，完成日/中、英/中、韩/中真实翻译验收。
-4. 补齐核心单元测试和 UI 测试。
-5. 部署生产代理，完成签名和发布素材后上传首个内部 TestFlight。
+1. 连接真机，在“设置 → 语音模型”观察中文和日文模型的真实下载百分比。
+2. 下载时切换页面再返回，并重启 App，确认任务恢复且已安装模型不重复下载。
+3. 确认模型显示“已准备”，验证实时识别和停止后自动翻译。
+4. 确认会话页显示“v-pai 直连”，完成日/中、英/中、韩/中真实翻译验收。
+5. 补齐核心单元测试和 UI 测试。
+6. 配置测试 Key 额度和费用告警，完成签名与发布素材后上传首个内部 TestFlight。
 
 ## 模型接口
 
 参考 Jingsen LearningCenter，当前按 OpenAI-compatible 形式设计：
 
-- Base URL：沿用服务端配置，不硬编码到正式客户端
+- Base URL：`https://api.vveai.com/v1`
 - Bearer API Key
 - Model ID：`gpt-5.6-luna`
 - `POST /chat/completions`
@@ -146,15 +154,16 @@
 - [ ] 确认 v-pai 是否提供零保留/关闭请求日志能力
 - [ ] 根据最终数据保留政策复核 App Privacy 清单和 App Store 隐私标签
 
-正式 API Key 不写入 App，也不提交到仓库。生产版本通过无状态服务端代理调用。
+当前测试 Key 会进入真机和 TestFlight 构建产物，但不会提交到仓库。HTTPS 防止网络
+明文传输；客户端 Key 仍可能被提取，因此需要额度限制、费用告警和定期轮换。
 
 首次翻译时返回可选的 `session_title`，用于生成会话名称；该字段是列表元数据，不会作为对话内容展示。离线演示服务会用本地规则生成名称。
 
 当前接口选择顺序：
 
-1. 配置代理 URL 时使用 `ProxyTranslationService`。
-2. Debug 环境存在 `LANGNINJA_VPAI_API_KEY` 时允许开发直连。
+1. 私有构建配置存在 v-pai Key 时直接连接真实接口。
+2. 明确配置代理 URL 时使用 `ProxyTranslationService`。
 3. 其余情况使用 `DemoTranslationService`。
 
-Release 构建不会读取直连 API Key。当前已通过本地代理使用独立的新凭据完成一次
-日语→中文棒球翻译；App 内多语言验收仍在进行。
+Debug 和 Release 都读取同一个 Git 忽略的私有构建配置。当前已验证两种构建均正确
+注入独立测试 Key；真机多语言验收仍在进行。
