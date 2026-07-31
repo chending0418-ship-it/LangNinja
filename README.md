@@ -91,6 +91,8 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - 私有构建配置被 Git 忽略；源码、Git 历史和公开仓库中不保存 API Key。
 - 已在真机完成 v-pai 直连、多语言领域翻译、语音模型持久下载、真实麦克风识别与
   停止后自动翻译验收。
+- `0.9.0 (1)` 已完成 Archive、上传 App Store Connect 和开发者真机自测，当前等待
+  TestFlight 外部测试审核；审核通过后将邀请朋友参与测试。
 
 LangNinja 当前使用自己的独立开发 Key，与 Jingsen LearningCenter 无关。Key
 位于被忽略且权限受限的 `LangNinja/Config/Secrets.xcconfig`；归档 TestFlight
@@ -229,13 +231,19 @@ npm test
 
 ## 下一步
 
-1. 补齐核心模型、服务选择、本地持久化单元测试和关键 UI 测试。
-2. 为直连测试 Key 设置额度、费用告警和轮换策略。
-3. 确认 v-pai 数据保留政策，并复核 App Privacy 清单和隐私标签。
-4. 使用真机 Release 配置完成 Xcode Archive 验证。
-5. 上传 `0.9.0` Build `1` 到 App Store Connect，开始内部 TestFlight。
+1. 等待 TestFlight 外部测试审核，通过后邀请朋友并收集首轮反馈。
+2. 开始照片文字翻译：支持相机拍摄和系统照片选择器。
+3. 使用 Apple Vision 在设备端识别文字，允许选择、编辑后再按当前会话语言和领域翻译。
+4. 照片翻译稳定后，验证从视频读取音轨并使用端侧语音模型分段转写的方案。
+5. 视频首版只输出带时间戳的原文与译文，不处理画面文字、配音或字幕烧录。
+
+里程碑 4 优先使用 Apple 原生技术栈：SwiftUI、PhotosPicker、AVFoundation、Vision、
+SpeechAnalyzer 与 SwiftData；原生能力能够满足时不引入第三方 SDK。
 
 详细进度见 [TODO.md](TODO.md)。
+
+照片与视频翻译的完整实施计划见
+[docs/MILESTONE_4_MEDIA_TRANSLATION_PLAN.md](docs/MILESTONE_4_MEDIA_TRANSLATION_PLAN.md)。
 
 邀请朋友参与真实 TestFlight 测试的完整步骤见
 [docs/TESTFLIGHT_FRIEND_TESTING.md](docs/TESTFLIGHT_FRIEND_TESTING.md)。
