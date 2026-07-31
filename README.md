@@ -68,6 +68,8 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - 代码已发布到 GitHub；`main` 保存稳定基线，本轮开发使用 `dev0.1.0` 分支。
 - 工程已经收口为 iOS/iPadOS，避免误选纯 Mac 目标导致 `No such module 'UIKit'`。
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
+- 麦克风入口会先读取系统授权状态；已允许时不重复请求，已拒绝时立即提示，只有首次使用
+  才发起系统权限弹窗，避免真机反复调用权限接口时停滞。
 - 新增语音模型设置页，可提前检查、下载、查看进度和重试简体中文、日语、英语与韩语模型。
 - 录音前会查询 `SpeechTranscriber.installedLocales` 重新确认本机确实存在对应语言模型；
   同时要求 `AssetInventory` 返回 `.installed`，模型未准备时给出提示并启动后台下载。

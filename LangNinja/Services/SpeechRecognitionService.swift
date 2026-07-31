@@ -738,8 +738,42 @@ final class SpeechRecognitionService {
         #endif
     }
 
-    private nonisolated static func requestMicrophonePermission() async -> Bool {
-        await AVAudioApplication.requestRecordPermission()
+    private static func requestMicrophonePermission() async -> Bool {
+        let currentPermission = AVAudioApplication.shared.recordPermission
+        logger.info(
+            "Microphone permission before request=\(permissionLabel(currentPermission), privacy: .public)"
+        )
+
+        switch currentPermission {
+        case .granted:
+            return true
+        case .denied:
+            return false
+        case .undetermined:
+            let granted = await AVAudioApplication.requestRecordPermission()
+            logger.info(
+                "Microphone permission request completed granted=\(granted, privacy: .public)"
+            )
+            return granted
+        @unknown default:
+            logger.error("Unknown microphone permission state")
+            return false
+        }
+    }
+
+    private static func permissionLabel(
+        _ permission: AVAudioApplication.recordPermission
+    ) -> String {
+        switch permission {
+        case .granted:
+            "granted"
+        case .denied:
+            "denied"
+        case .undetermined:
+            "undetermined"
+        @unknown default:
+            "unknown"
+        }
     }
 
 }
