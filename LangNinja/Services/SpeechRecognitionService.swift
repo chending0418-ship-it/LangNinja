@@ -561,13 +561,18 @@ final class SpeechRecognitionService {
             guard await Self.requestMicrophonePermission() else {
                 throw SpeechRecognitionError.microphonePermissionDenied
             }
+            Self.logger.info("Microphone permission accepted")
 
+            statusText = "正在初始化\(language.name)语音识别…"
             let requestedLocale = Locale(identifier: language.localeIdentifier)
             guard let supportedLocale = await SpeechTranscriber.supportedLocale(
                 equivalentTo: requestedLocale
             ) else {
                 throw SpeechRecognitionError.unsupportedLanguage(language.name)
             }
+            Self.logger.info(
+                "Speech locale resolved locale=\(supportedLocale.identifier(.bcp47), privacy: .public)"
+            )
 
             let transcriber = SpeechTranscriber(
                 locale: supportedLocale,
@@ -578,12 +583,17 @@ final class SpeechRecognitionService {
             let context = AnalysisContext()
             context.contextualStrings[.general] = Array(contextualStrings.prefix(80))
             try await analyzer.setContext(context)
+            Self.logger.info("Speech analysis context configured")
 
+            statusText = "正在准备麦克风音频…"
             guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(
                 compatibleWith: [transcriber]
             ) else {
                 throw SpeechRecognitionError.audioFormatUnavailable
             }
+            Self.logger.info(
+                "Analyzer format sampleRate=\(analyzerFormat.sampleRate, privacy: .public) channels=\(analyzerFormat.channelCount, privacy: .public)"
+            )
 
             let (inputSequence, continuation) = AsyncStream.makeStream(
                 of: AnalyzerInput.self,
@@ -596,11 +606,15 @@ final class SpeechRecognitionService {
             observeResults(from: transcriber)
 
             try configureAudioSession()
+            Self.logger.info("Audio session activated")
             try await analyzer.start(inputSequence: inputSequence)
+            Self.logger.info("Speech analyzer started")
+            statusText = "正在启动麦克风…"
             try startAudioInput(
                 analyzerFormat: analyzerFormat,
                 continuation: continuation
             )
+            Self.logger.info("Audio engine started")
 
             isRecording = true
             isPreparing = false
@@ -677,18 +691,35 @@ final class SpeechRecognitionService {
             outputFormat: analyzerFormat
         )
 
+        let tapHandler = Self.makeAudioTapHandler(
+            converter: converter,
+            continuation: continuation
+        )
         inputNode.installTap(
             onBus: 0,
             bufferSize: 4_096,
-            format: inputFormat
-        ) { buffer, _ in
-            guard let convertedBuffer = try? converter.convert(buffer) else { return }
-            continuation.yield(AnalyzerInput(buffer: convertedBuffer))
-        }
+            format: inputFormat,
+            block: tapHandler
+        )
         hasAudioTap = true
 
         audioEngine.prepare()
         try audioEngine.start()
+    }
+
+    /// AVAudioEngine invokes tap blocks on a realtime audio thread. Creating the
+    /// block in this nonisolated function prevents Swift 6 from inheriting the
+    /// service's MainActor isolation and trapping on the first audio buffer.
+    private nonisolated static func makeAudioTapHandler(
+        converter: SpeechAudioBufferConverter,
+        continuation: AsyncStream<AnalyzerInput>.Continuation
+    ) -> AVAudioNodeTapBlock {
+        { buffer, _ in
+            guard let convertedBuffer = try? converter.convert(buffer) else {
+                return
+            }
+            continuation.yield(AnalyzerInput(buffer: convertedBuffer))
+        }
     }
 
     private func stopAudioInput() {
