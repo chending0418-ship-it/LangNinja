@@ -1,0 +1,9 @@
+{
+  "name": "langninja-translation-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node local-server.js",
+    "test": "node --test *.test.js"
+  }
+}

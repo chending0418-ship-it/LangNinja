@@ -1,0 +1,13 @@
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Never commit credentials or local production configuration.
+Secrets.xcconfig
+.env
+.env.*
+!.env.example
+
+server/wrangler.toml
+server/.wrangler/

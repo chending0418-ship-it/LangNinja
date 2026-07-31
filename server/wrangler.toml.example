@@ -1,0 +1,7 @@
+name = "langninja-translation-proxy"
+main = "worker.js"
+compatibility_date = "2026-07-30"
+
+[vars]
+VPAI_BASE_URL = "https://api.vveai.com/v1"
+VPAI_MODEL = "gpt-5.6-luna"

@@ -1,0 +1,156 @@
+# LangNinja TODO
+
+更新日期：2026-07-31
+
+## 当前状态
+
+- iOS Simulator 本地 MVP 已完成，可以编译并启动。
+- 会话、领域、本地保存、归档、删除、自动标题和统一翻译输入器已接通。
+- 原生语音识别已修复权限回调崩溃和离线模型未订阅错误，等待重新验证模型下载与识别效果。
+- 模型客户端、无状态代理和本地开发代理已完成；新的独立 v-pai Key 仅保存在本地代理配置中。
+- iOS 26.1 模拟器运行时已安装，并已创建 iPhone 17 Pro 与 11 英寸 iPad Pro 测试设备。
+- iOS Simulator Debug、Release 构建已通过；iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
+- 工程目标已收口为 iOS/iPadOS，已消除误选纯 Mac 导致的 UIKit 编译错误。
+
+## 里程碑 1：本地可启动 MVP（已完成）
+
+目标：先在本机启动 App，完成“领域 → 翻译会话 → 本地记录 → 归档/删除”的完整本地闭环。
+
+### 已完成
+
+- [x] 明确产品边界：翻译工具，不是 AI 对话助手
+- [x] 放弃自动语种识别；每个会话明确配置双方语言
+- [x] 确定数据策略：用户翻译记录只保存在本地
+- [x] 确定设计方向：SwiftUI 原生组件，简洁、克制、符合 iOS 设计规范
+- [x] 确定领域策略：用户只选择或添加领域，术语与专家配置由系统维护
+- [x] 调研 Jingsen LearningCenter 模型接入方式
+- [x] 创建 Xcode 工程和 SwiftUI App 入口
+- [x] 建立 SwiftData 本地数据模型
+- [x] 实现会话列表、新建会话、会话详情
+- [x] 实现归档、恢复和永久删除
+- [x] 实现内置领域和自定义领域
+- [x] 实现双向文字翻译本地演示
+- [x] 建立可替换的翻译服务协议
+- [x] 建立 OpenAI-compatible 翻译适配器
+- [x] 默认模型设为 `gpt-5.6-luna`
+- [x] 严格 JSON 翻译响应：只返回译文，不回答原文中的问题
+- [x] 实现翻译服务自动选择：代理 → Debug 直连 → 本地演示
+- [x] 实现无状态翻译代理模板，API Key 只保存在服务端 Secret
+- [x] 增加请求大小、术语数量和上下文数量校验
+- [x] 增加 45 秒超时、一次瞬时错误重试和用户可读错误
+- [x] 禁用 URL Cache，并为代理响应设置 `Cache-Control: no-store`
+- [x] 增加代理与本地服务器单元测试（5 项通过，不访问真实上游）
+- [x] Debug 和 Release 配置曾通过 Catalyst 构建；当前工程已收口为 iOS/iPadOS
+- [x] 首次翻译后自动生成便于识别的会话名称
+- [x] 将双方文字与语音入口合并为会话页底部轻量输入器
+- [x] 使用分段选择器切换“我 / 对方”，自动确定原文语言和翻译方向
+- [x] 文字输入直接发送；语音再次点击停止后自动翻译并保存
+- [x] 移除重复的语音按钮、键盘按钮和二级输入表单
+- [x] 接入 iOS 26 `SpeechAnalyzer` 原生设备端语音识别
+- [x] 将领域术语作为原生语音识别上下文
+- [x] 修复麦克风授权回调跨 Actor 导致的 `EXC_BREAKPOINT`
+- [x] 改用 `AVAudioApplication` 原生 async 麦克风授权，移除不需要的旧式 Speech 授权请求
+- [x] 消除音频转换输入回调的 Swift 6 并发警告
+- [x] 在查询模型前显式预留 Speech locale，修复 `not subscribed to transcription` 错误
+- [x] 将语音模型错误改为中文提示，并与翻译错误区分
+- [x] 将内置领域初始化版本化，避免每次启动重复查询和保存
+- [x] 使用 Instruments 验证启动过程，约 0.4 秒进入 SwiftUI 初始化阶段
+- [x] 在新建会话内新增领域，并自动选中新领域
+- [x] 重构为 iPhone/iPad 自适应原生布局
+- [x] iPhone 使用单列推进导航、底部标签和安全区主操作
+- [x] iPad 使用会话列表/详情分栏和自适应领域网格
+- [x] 在 iPhone 尺寸验收紧凑宽度布局
+- [x] 在 iPad 模拟器验收常规宽度与会话分栏布局
+- [x] 生成忍者卡通头像并接入正式 1024×1024 App Icon
+- [x] 将项目目录及全部产品命名统一为 `LangNinja`
+- [x] 翻译记录使用双方对齐的移动端气泡布局
+- [x] 统一输入器固定在底部安全区，并限制 iPad 宽屏输入宽度
+- [x] 通过 Mac Catalyst 完成本地构建和启动验证
+- [x] 安装 iOS 26.1 Universal Simulator 运行时
+- [x] 创建 `LangNinja iPhone 17 Pro` 和 `LangNinja iPad Pro 11` 模拟器
+- [x] 通过通用 iOS Simulator Debug、Release 构建
+- [x] 用户手动启动 iPhone 模拟器并确认主要 UI 基本正常
+- [x] 移除纯 Mac 运行目标，修复误选目标时的 `No such module 'UIKit'`
+- [x] 新增本地代理，并兼容 Jingsen LearningCenter 的环境变量名称
+- [x] 在 Xcode Scheme 预置默认关闭的本地代理 URL，不保存 API Key
+- [x] 增加仅限本地网络的 ATS 声明，生产远程接口仍要求 HTTPS
+- [x] 使用独立的新 v-pai Key 启动本地代理，Key 未进入 App 或工程文件
+- [x] 真实调用 `gpt-5.6-luna` 完成日语→中文棒球翻译
+- [x] 确认真实接口支持 JSON response format 与自动会话标题
+- [x] 启用 Xcode Scheme 中的本地代理 URL，等待 App 内手动验收
+
+## 里程碑 2：核心功能验收（进行中）
+
+- [x] 在 iPhone 模拟器验证麦克风授权不再发生 `EXC_BREAKPOINT`
+- [ ] 在 iPhone 模拟器验证语言模型准备和实时识别流程
+- [ ] 在 App 内完成本地代理端到端翻译验收
+- [ ] 使用真实接口完成日/中、英/中、韩/中的领域翻译验收
+- [ ] 连接真机后验证真实麦克风输入和识别效果
+- [ ] 验收拒绝麦克风权限、代理离线、超时和接口限流时的错误提示与恢复
+
+## 里程碑 3：内部 TestFlight
+
+- [ ] 增加朗读译文
+- [ ] 增加核心模型、服务选择和本地持久化单元测试
+- [ ] 增加创建会话、翻译、归档和删除 UI 测试
+- [ ] 部署无状态代理并配置新的 v-pai API Key
+- [ ] 增加代理速率限制、费用告警和 App Attest/DeviceCheck
+- [ ] 确认 v-pai 数据保留政策并复核 App Privacy 清单和隐私标签
+- [ ] 检查启动画面、显示名称和应用分类
+- [ ] 配置 Apple Developer Team、正式 Bundle ID、版本号和构建号
+- [ ] 使用真机 Release 构建并完成 Xcode Archive 验证
+- [ ] 上传构建到 App Store Connect 并邀请内部测试用户
+
+## 里程碑 4：App Store 发布
+
+- [ ] 根据内部 TestFlight 反馈修复崩溃和关键体验问题
+- [ ] 准备隐私政策、支持页面和联系信息
+- [ ] 准备 iPhone/iPad 商店截图、应用说明、关键词和审核备注
+- [ ] 在 App Store Connect 完成 App Privacy、年龄分级和出口合规问卷
+- [ ] 说明麦克风用途、端侧语音模型以及翻译服务的数据流
+- [ ] 提交 App Review，并处理审核反馈
+
+## 后续版本候选
+
+- [ ] 增加相机与图片文字识别
+- [ ] 增加本地领域专家配置生成
+- [ ] 规划账号和端到端加密同步；当前版本继续只保存在本地
+
+## 下次恢复开发
+
+1. 在 Xcode 中按一次 `⌘R`，验证中文和日文离线模型能够订阅并准备。
+2. 验证实时识别和停止后自动翻译。
+3. 确认会话页显示“在线翻译”，完成日/中、英/中、韩/中真实翻译验收。
+4. 连接真机，验证真实麦克风输入和设备端语音识别。
+5. 补齐核心单元测试和 UI 测试。
+6. 部署生产代理，完成签名和发布素材后上传首个内部 TestFlight。
+
+## 模型接口
+
+参考 Jingsen LearningCenter，当前按 OpenAI-compatible 形式设计：
+
+- Base URL：沿用服务端配置，不硬编码到正式客户端
+- Bearer API Key
+- Model ID：`gpt-5.6-luna`
+- `POST /chat/completions`
+- 使用 `response_format: {"type":"json_object"}`
+- [x] 真实接口已确认支持 `gpt-5.6-luna` 和 JSON response format
+- [x] 当前选择非流式响应：翻译结果短，优先保证完整 JSON
+- [x] 客户端和代理请求超时为 45 秒
+- [x] 对超时、429 和部分 5xx 执行一次重试
+- [ ] 确认并配置生产限流规则与费用告警
+- [ ] 确认 v-pai 是否提供零保留/关闭请求日志能力
+- [ ] 根据最终数据保留政策复核 App Privacy 清单和 App Store 隐私标签
+
+正式 API Key 不写入 App，也不提交到仓库。生产版本通过无状态服务端代理调用。
+
+首次翻译时返回可选的 `session_title`，用于生成会话名称；该字段是列表元数据，不会作为对话内容展示。离线演示服务会用本地规则生成名称。
+
+当前接口选择顺序：
+
+1. 配置代理 URL 时使用 `ProxyTranslationService`。
+2. Debug 环境存在 `LANGNINJA_VPAI_API_KEY` 时允许开发直连。
+3. 其余情况使用 `DemoTranslationService`。
+
+Release 构建不会读取直连 API Key。当前已通过本地代理使用独立的新凭据完成一次
+日语→中文棒球翻译；App 内多语言验收仍在进行。
