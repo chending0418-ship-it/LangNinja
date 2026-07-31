@@ -81,7 +81,7 @@ private struct SpeechModelSettingsView: View {
                 } header: {
                     Text("语音模型")
                 } footer: {
-                    Text("建议连接 Wi-Fi 后提前下载会话双方的语言模型。离开本页后下载仍会继续；完成后会保留并供后续启动直接使用。")
+                    Text("只有“本机模型清单”和“当前模块资源状态”两项 iOS 检查都通过，才会显示已安装。模型可能由系统预装、此前使用或其他 App 下载后共享，因此首次进入时也可能已经可用。")
                 }
 
                 Section("隐私") {
@@ -157,7 +157,7 @@ private struct SpeechModelRow: View {
         case .ready:
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-                .accessibilityLabel("已准备")
+                .accessibilityLabel("已安装并通过双重核验")
         case .failed:
             Button("重试", action: download)
                 .buttonStyle(.bordered)
@@ -181,7 +181,7 @@ private struct SpeechModelRow: View {
                 "iOS 正在准备下载…"
             }
         case .ready:
-            "本机已安装，可以离线识别"
+            "iOS 双重核验已安装 · \(language.localeIdentifier)"
         case let .unavailable(message), let .failed(message):
             message
         }

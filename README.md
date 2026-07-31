@@ -44,9 +44,11 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 
 语音识别使用 Apple 原生 `SpeechAnalyzer`。首次使用前，用户在“设置 → 语音模型”
 提前下载会话双方的语言模型；模型由 iOS 保存和管理，不进入 App 安装包。只有模型显示
-“已准备”后，麦克风入口才会开始录音。“已准备”会直接检查目标 locale 是否存在于
-`SpeechTranscriber.installedLocales`；录音开始前还会确认 App 已成功预留该 locale。
-`AssetInventory.Status` 只用于辅助展示下载过程，不再单独决定完成状态。下载期间展示
+“已安装”后，麦克风入口才会开始录音。“已安装”要求目标 locale 同时存在于
+`SpeechTranscriber.installedLocales`，且当前转写模块的 `AssetInventory.Status`
+明确为 `.installed`；录音开始前还会重新完成这两项检查，并确认 App 已成功预留该
+locale。模型由 iOS 统一管理和跨 App 共享，因此系统预装、此前使用或其他 App 下载过
+的模型，可能在 LangNinja 首次进入时便已可用。下载期间展示
 Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；App 会记录用户请求过的
 语言，并在后续启动或回到前台时恢复预留和状态跟踪，已安装模型不会重复下载。当前端侧
 识别流程不请求旧式
@@ -68,7 +70,9 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
 - 新增语音模型设置页，可提前检查、下载、查看进度和重试简体中文、日语、英语与韩语模型。
 - 录音前会查询 `SpeechTranscriber.installedLocales` 重新确认本机确实存在对应语言模型；
-  模型未准备时给出提示并启动后台下载。
+  同时要求 `AssetInventory` 返回 `.installed`，模型未准备时给出提示并启动后台下载。
+- 修复录音会话使用 `.record` 时错误搭配 `.spokenAudio` 和 `.duckOthers` 导致的
+  CoreAudio `-50` 参数错误，改用适合纯录音的 `.measurement` 模式。
 - 离线语音模型会显式预留 locale，且不会为了新语言自动释放已经保留的模型。
 - App 会持久记录请求过的语言，切换页面不取消下载，重新启动后恢复预留和未完成下载。
 - 音频转换输入状态已封装为线程安全对象，Swift 6 并发警告已消除。

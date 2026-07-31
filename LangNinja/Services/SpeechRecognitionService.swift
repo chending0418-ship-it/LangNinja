@@ -19,6 +19,10 @@ enum SpeechModelState: Equatable {
 final class SpeechModelManager {
     private static let requestedLanguageCodesKey =
         "speechModelManager.requestedLanguageCodes.v1"
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "LangNinja",
+        category: "SpeechModels"
+    )
 
     private(set) var states: [String: SpeechModelState] = [:]
 
@@ -65,6 +69,12 @@ final class SpeechModelManager {
             )
             let status = await AssetInventory.status(
                 forModules: [preparation.transcriber]
+            )
+            Self.logVerification(
+                language: language,
+                locale: preparation.locale,
+                isInstalled: isInstalled,
+                status: status
             )
             if isInstalled,
                requestedLanguageCodes.contains(language.code) {
@@ -150,9 +160,25 @@ final class SpeechModelManager {
         do {
             let preparation = try await Self.makePreparation(for: language)
             try await Self.ensureAssetReservation(for: preparation.locale)
-            guard await Self.isModelInstalled(for: preparation.locale) else {
-                states[language.code] = .notDownloaded
-                return .notDownloaded
+            let isInstalled = await Self.isModelInstalled(
+                for: preparation.locale
+            )
+            let status = await AssetInventory.status(
+                forModules: [preparation.transcriber]
+            )
+            Self.logVerification(
+                language: language,
+                locale: preparation.locale,
+                isInstalled: isInstalled,
+                status: status
+            )
+            let verifiedState = Self.state(
+                for: status,
+                isInstalled: isInstalled
+            )
+            guard verifiedState == .ready else {
+                states[language.code] = verifiedState
+                return verifiedState
             }
             remember(language)
             return .ready
@@ -172,14 +198,23 @@ final class SpeechModelManager {
             let preparation = try await Self.makePreparation(for: language)
             try await Self.ensureAssetReservation(for: preparation.locale)
 
-            if await Self.isModelInstalled(for: preparation.locale) {
+            let isInstalled = await Self.isModelInstalled(
+                for: preparation.locale
+            )
+            let status = await AssetInventory.status(
+                forModules: [preparation.transcriber]
+            )
+            Self.logVerification(
+                language: language,
+                locale: preparation.locale,
+                isInstalled: isInstalled,
+                status: status
+            )
+            if isInstalled, status == .installed {
                 states[language.code] = .ready
                 return
             }
 
-            let status = await AssetInventory.status(
-                forModules: [preparation.transcriber]
-            )
             guard status != .unsupported else {
                 states[language.code] = .unavailable(
                     "当前设备不支持\(language.name)"
@@ -262,12 +297,19 @@ final class SpeechModelManager {
         var installedStatusChecks = 0
 
         while !Task.isCancelled {
-            if await Self.isModelInstalled(for: locale) {
+            let isInstalled = await Self.isModelInstalled(for: locale)
+            let status = await AssetInventory.status(forModules: [transcriber])
+            Self.logVerification(
+                language: language,
+                locale: locale,
+                isInstalled: isInstalled,
+                status: status
+            )
+            if isInstalled, status == .installed {
                 states[language.code] = .ready
                 return
             }
 
-            let status = await AssetInventory.status(forModules: [transcriber])
             switch status {
             case .installed:
                 installedStatusChecks += 1
@@ -307,6 +349,12 @@ final class SpeechModelManager {
     ) async {
         let isInstalled = await Self.isModelInstalled(for: locale)
         let status = await AssetInventory.status(forModules: [transcriber])
+        Self.logVerification(
+            language: language,
+            locale: locale,
+            isInstalled: isInstalled,
+            status: status
+        )
         states[language.code] = Self.state(
             for: status,
             isInstalled: isInstalled
@@ -371,7 +419,7 @@ final class SpeechModelManager {
         for status: AssetInventory.Status,
         isInstalled: Bool
     ) -> SpeechModelState {
-        if isInstalled {
+        if isInstalled, status == .installed {
             return .ready
         }
 
@@ -383,9 +431,42 @@ final class SpeechModelManager {
         case .downloading:
             .downloading(progress: nil)
         case .installed:
-            .notDownloaded
+            .failed("iOS 资源状态与本机模型清单不一致，请稍后下拉刷新")
         @unknown default:
             .failed("无法判断语音模型的下载状态")
+        }
+    }
+
+    private static func logVerification(
+        language: AppLanguage,
+        locale: Locale,
+        isInstalled: Bool,
+        status: AssetInventory.Status
+    ) {
+        logger.info(
+            """
+            Model verification language=\(language.code, privacy: .public) \
+            locale=\(locale.identifier(.bcp47), privacy: .public) \
+            installedLocales=\(isInstalled, privacy: .public) \
+            assetStatus=\(statusLabel(status), privacy: .public)
+            """
+        )
+    }
+
+    private static func statusLabel(
+        _ status: AssetInventory.Status
+    ) -> String {
+        switch status {
+        case .unsupported:
+            "unsupported"
+        case .supported:
+            "supported"
+        case .downloading:
+            "downloading"
+        case .installed:
+            "installed"
+        @unknown default:
+            "unknown"
         }
     }
 
@@ -641,8 +722,8 @@ final class SpeechRecognitionService {
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(
             .record,
-            mode: .spokenAudio,
-            options: [.duckOthers]
+            mode: .measurement,
+            options: []
         )
         try audioSession.setActive(true)
         #endif

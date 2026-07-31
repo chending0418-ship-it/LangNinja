@@ -57,8 +57,10 @@
 - [x] 将模型下载与录音拆分；录音只使用系统确认已经安装的模型
 - [x] 模型未准备时点击麦克风，提示语音暂时不可用并自动开始后台下载
 - [x] 改用 `SpeechTranscriber.installedLocales` 确认本机确实存在目标语言模型
-- [x] `AssetInventory.Status` 只辅助展示下载过程，不再单独判定“已准备”
+- [x] 只有 `installedLocales` 与 `AssetInventory.Status.installed` 同时通过才判定模型已安装
 - [x] 使用 Apple `Progress` 展示语音模型真实下载百分比
+- [x] 在设置页说明模型可能由 iOS 预装、此前使用或其他 App 下载后共享
+- [x] 修复 `.record` 搭配 `.spokenAudio`、`.duckOthers` 导致的 CoreAudio `-50` 错误
 - [x] 下载任务由全局服务持有，切换标签或页面后继续下载和更新状态
 - [x] 持久记录请求过的语言，App 重启或回到前台时恢复预留和未完成下载
 - [x] 不再为下载新语言自动释放已经保留的语音 locale
