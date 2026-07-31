@@ -173,7 +173,7 @@ private struct SpeechModelRow: View {
         case .unknown, .checking:
             "正在检查…"
         case .notDownloaded:
-            "尚未下载"
+            "本机尚未安装"
         case let .downloading(progress):
             if let progress {
                 "正在由 iOS 下载并安装 · \(progress.formatted(.percent.precision(.fractionLength(0))))"
@@ -181,7 +181,7 @@ private struct SpeechModelRow: View {
                 "iOS 正在准备下载…"
             }
         case .ready:
-            "已准备，可以离线识别"
+            "本机已安装，可以离线识别"
         case let .unavailable(message), let .failed(message):
             message
         }

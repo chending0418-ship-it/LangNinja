@@ -60,15 +60,21 @@ final class SpeechModelManager {
 
         do {
             let preparation = try await Self.makePreparation(for: language)
+            let isInstalled = await Self.isModelInstalled(
+                for: preparation.locale
+            )
             let status = await AssetInventory.status(
                 forModules: [preparation.transcriber]
             )
-            if status == .installed,
+            if isInstalled,
                requestedLanguageCodes.contains(language.code) {
                 try await Self.ensureAssetReservation(for: preparation.locale)
             }
 
-            let state = Self.state(for: status)
+            let state = Self.state(
+                for: status,
+                isInstalled: isInstalled
+            )
             states[language.code] = state
             return state
         } catch {
@@ -144,6 +150,10 @@ final class SpeechModelManager {
         do {
             let preparation = try await Self.makePreparation(for: language)
             try await Self.ensureAssetReservation(for: preparation.locale)
+            guard await Self.isModelInstalled(for: preparation.locale) else {
+                states[language.code] = .notDownloaded
+                return .notDownloaded
+            }
             remember(language)
             return .ready
         } catch {
@@ -162,13 +172,14 @@ final class SpeechModelManager {
             let preparation = try await Self.makePreparation(for: language)
             try await Self.ensureAssetReservation(for: preparation.locale)
 
-            let status = await AssetInventory.status(
-                forModules: [preparation.transcriber]
-            )
-            if status == .installed {
+            if await Self.isModelInstalled(for: preparation.locale) {
                 states[language.code] = .ready
                 return
             }
+
+            let status = await AssetInventory.status(
+                forModules: [preparation.transcriber]
+            )
             guard status != .unsupported else {
                 states[language.code] = .unavailable(
                     "当前设备不支持\(language.name)"
@@ -181,6 +192,7 @@ final class SpeechModelManager {
             ) else {
                 await applyCurrentStatus(
                     for: preparation.transcriber,
+                    locale: preparation.locale,
                     language: language
                 )
                 return
@@ -204,6 +216,7 @@ final class SpeechModelManager {
                 if latestStatus == .downloading {
                     await monitorInstallation(
                         transcriber: preparation.transcriber,
+                        locale: preparation.locale,
                         progress: request.progress,
                         language: language
                     )
@@ -216,6 +229,7 @@ final class SpeechModelManager {
             progressTask.cancel()
             await monitorInstallation(
                 transcriber: preparation.transcriber,
+                locale: preparation.locale,
                 progress: request.progress,
                 language: language
             )
@@ -241,15 +255,30 @@ final class SpeechModelManager {
 
     private func monitorInstallation(
         transcriber: SpeechTranscriber,
+        locale: Locale,
         progress: Progress,
         language: AppLanguage
     ) async {
+        var installedStatusChecks = 0
+
         while !Task.isCancelled {
+            if await Self.isModelInstalled(for: locale) {
+                states[language.code] = .ready
+                return
+            }
+
             let status = await AssetInventory.status(forModules: [transcriber])
             switch status {
             case .installed:
-                states[language.code] = .ready
-                return
+                installedStatusChecks += 1
+                guard installedStatusChecks < 15 else {
+                    states[language.code] = .failed(
+                        "iOS 显示安装已结束，但\(language.name)尚未出现在本机可用模型列表，请稍后重试"
+                    )
+                    return
+                }
+                states[language.code] = .downloading(progress: 1)
+                try? await Task.sleep(for: .seconds(1))
             case .unsupported:
                 states[language.code] = .unavailable(
                     "当前设备不支持\(language.name)"
@@ -259,6 +288,7 @@ final class SpeechModelManager {
                 states[language.code] = .notDownloaded
                 return
             case .downloading:
+                installedStatusChecks = 0
                 states[language.code] = .downloading(
                     progress: Self.normalizedProgress(progress.fractionCompleted)
                 )
@@ -272,10 +302,15 @@ final class SpeechModelManager {
 
     private func applyCurrentStatus(
         for transcriber: SpeechTranscriber,
+        locale: Locale,
         language: AppLanguage
     ) async {
+        let isInstalled = await Self.isModelInstalled(for: locale)
         let status = await AssetInventory.status(forModules: [transcriber])
-        states[language.code] = Self.state(for: status)
+        states[language.code] = Self.state(
+            for: status,
+            isInstalled: isInstalled
+        )
     }
 
     private func remember(_ language: AppLanguage) {
@@ -322,10 +357,25 @@ final class SpeechModelManager {
         }
     }
 
+    private nonisolated static func isModelInstalled(
+        for locale: Locale
+    ) async -> Bool {
+        let requestedIdentifier = locale.identifier(.bcp47)
+        let installedLocales = await SpeechTranscriber.installedLocales
+        return installedLocales.contains {
+            $0.identifier(.bcp47) == requestedIdentifier
+        }
+    }
+
     private nonisolated static func state(
-        for status: AssetInventory.Status
+        for status: AssetInventory.Status,
+        isInstalled: Bool
     ) -> SpeechModelState {
-        switch status {
+        if isInstalled {
+            return .ready
+        }
+
+        return switch status {
         case .unsupported:
             .unavailable("当前设备不支持此语言的端侧语音识别")
         case .supported:
@@ -333,7 +383,7 @@ final class SpeechModelManager {
         case .downloading:
             .downloading(progress: nil)
         case .installed:
-            .ready
+            .notDownloaded
         @unknown default:
             .failed("无法判断语音模型的下载状态")
         }
