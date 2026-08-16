@@ -14,8 +14,9 @@ LangNinja 是一款轻量、面向真实跨语言沟通的 iOS 翻译 App。每�
 
 ## 当前状态
 
-`0.9.0` 本地 MVP 已定稿，里程碑 2 已完成，并通过 iOS Simulator Debug、Release
-构建与真机核心功能验收：
+`0.9.0` 本地 MVP 已定稿并通过 TestFlight 外部测试审核。当前发布候选版本为
+`1.1.0 (1)`；它在 0.9.0 的文字、语音和领域翻译基础上增加照片 OCR 与视频音频翻译，
+并通过 iOS Simulator 自动化测试和 Release 真机构建检查：
 
 - SwiftUI App 入口与三标签导航
 - SwiftData 本地持久化
@@ -66,8 +67,8 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - iOS Simulator Debug、Release 构建已经通过，iPhone 紧凑布局和 iPad 分栏布局均已手动验收。
 - 已生成并接入深蓝忍者与青绿色翻译气泡组成的正式 App 图标。
 - 项目目录、Xcode 工程、Target、Scheme、App 显示名称和 Bundle ID 均已统一为 `LangNinja`。
-- 版本号已锁定为 `0.9.0`（Build `1`）；`main` 保存稳定基线，当前开发分支为
-  `dev0.9.0`，两者保持同步。
+- 当前发布版本号为 `1.1.0`（Build `1`）；发布代码保存在 `main`，功能分支保留为
+  `dev1.1.0`。
 - 工程已经收口为 iOS/iPadOS，避免误选纯 Mac 目标导致 `No such module 'UIKit'`。
 - 麦克风授权已改用原生 async API，修复授权回调跨 Actor 导致的 `EXC_BREAKPOINT`。
 - 麦克风入口会先读取系统授权状态；已允许时不重复请求，已拒绝时立即提示，只有首次使用
@@ -91,18 +92,18 @@ Apple `Progress` 的真实百分比，切换到其他页面不会取消下载；
 - 私有构建配置被 Git 忽略；源码、Git 历史和公开仓库中不保存 API Key。
 - 已在真机完成 v-pai 直连、多语言领域翻译、语音模型持久下载、真实麦克风识别与
   停止后自动翻译验收。
-- `0.9.0 (1)` 已完成 Archive、上传 App Store Connect 和开发者真机自测，当前等待
-  TestFlight 外部测试审核；审核通过后将邀请朋友参与测试。
+- `0.9.0 (1)` 已完成 Archive、上传 App Store Connect、开发者真机自测及 TestFlight
+  外部测试审核。
 
-媒体翻译功能在独立的 `dev1.1.0` 分支开发，当前工程版本为 `1.1.0 (1)`，不会合并到
-`main`，也不会影响正在审核的 `0.9.0 (1)`。4A 照片文字翻译与 4B 视频音频翻译均已
-完成代码实现和自动化验证：统一媒体入口支持拍照、选择照片、录制视频和选择视频；照片
+媒体翻译功能已从 `dev1.1.0` 纳入 `main`，当前工程版本为 `1.1.0 (1)`。4A 照片文字
+翻译与 4B 视频音频翻译均已完成代码实现和自动化验证：统一媒体入口支持拍照、选择照片、录制视频和选择视频；照片
 使用 Vision 设备端 OCR，视频使用 AVFoundation 提取音轨并交给 `SpeechAnalyzer` 设备端
 转写。用户可以在翻译前选择和编辑文字；原始照片、视频和音频均不会发送到 v-pai。
 
 视频首版限制为 3 分钟、500 MB；App 内录制使用 720p。处理页面展示读取、音轨提取、
 语音识别和翻译进度，支持取消与分段失败重试。首版要求保持 App 在前台，临时媒体会在
-完成、取消或失败后清理。照片和视频完整流程仍需要真实 iPhone/iPad 验收。
+完成、取消或失败后清理。照片和视频完整流程将在 `1.1.0` TestFlight 中使用真实
+iPhone/iPad 验收。
 
 LangNinja 当前使用自己的独立开发 Key，与 Jingsen LearningCenter 无关。Key
 位于被忽略且权限受限的 `LangNinja/Config/Secrets.xcconfig`；归档 TestFlight
@@ -244,11 +245,12 @@ npm test
 
 ## 下一步
 
-1. 等待 TestFlight 外部测试审核，通过后邀请朋友并收集首轮反馈。
-2. 在真实 iPhone/iPad 验收拍照、选择照片、录制视频和选择视频四个媒体入口。
-3. 使用中文、日语、英语和韩语样本核对 OCR、视频转写、文字编辑与领域翻译。
-4. 使用最长 3 分钟、最大 500 MB 的不同视频验收进度、取消、失败重试和临时文件清理。
-5. 根据真机耗时、时间戳和内存表现决定是否把后续版本的视频上限提高到 5 分钟。
+1. 使用 Xcode Archive 并上传 `1.1.0 (1)` 到 TestFlight。
+2. 将新 Build 添加到测试分组；如 App Store Connect 要求，则提交 Beta Review。
+3. 在真实 iPhone/iPad 验收拍照、选择照片、录制视频和选择视频四个媒体入口。
+4. 使用中文、日语、英语和韩语样本核对 OCR、视频转写、文字编辑与领域翻译。
+5. 使用最长 3 分钟、最大 500 MB 的不同视频验收进度、取消、失败重试和临时文件清理。
+6. 根据真机耗时、时间戳和内存表现决定是否把后续版本的视频上限提高到 5 分钟。
 
 里程碑 4 优先使用 Apple 原生技术栈：SwiftUI/UIKit、PhotosPicker、AVFoundation、
 Vision、SpeechAnalyzer 与 SwiftData；原生能力能够满足时不引入第三方 SDK。
